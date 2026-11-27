@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Button } from '../components/ui/Button'
 import { EmptyState, LoadingBlock } from '../components/ui/PageState'
@@ -35,6 +35,8 @@ export function AlgorithmPracticeView() {
   const [running, setRunning] = useState<'run' | 'submit' | null>(null)
   const [solutionOpen, setSolutionOpen] = useState(false)
   const [catalogOpen, setCatalogOpen] = useState(false)
+  const [editorExpanded, setEditorExpanded] = useState(false)
+  const editorHeading = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
     let active = true
@@ -65,11 +67,12 @@ export function AlgorithmPracticeView() {
     }
     if (!problem) return
     const progress = getPracticeProgress('algorithms', problem.slug)
-    setCode(progress?.draft || problem.starter_code)
+    setCode(progress?.draft ?? problem.starter_code)
     setSolutionOpen(Boolean(progress?.solution_revealed))
     setResult(null)
     setRuntimeError(null)
     setCatalogOpen(false)
+    setEditorExpanded(false)
   }, [catalog, navigate, problem, problemSlug])
 
   const saveDraft = (value: string) => {
@@ -126,6 +129,11 @@ export function AlgorithmPracticeView() {
   const percent = Math.round((solved / catalog.problems.length) * 100)
   const next = catalog.problems[problemIndex + 1]
 
+  const selectProblem = (slug: string) => {
+    setCatalogOpen(false)
+    navigate(`/studio/algorithms/${encodeURIComponent(slug)}`)
+  }
+
   const revealSolution = () => {
     setSolutionOpen(true)
     updatePracticeProgress('algorithms', problem.slug, {
@@ -136,7 +144,7 @@ export function AlgorithmPracticeView() {
   }
 
   return (
-    <div className="dp-practice-workspace mx-auto w-full max-w-[1540px]">
+    <div className="dp-practice-workspace dp-algo-workspace mx-auto w-full max-w-[1540px]">
       <header className="dp-practice-workspace-header">
         <div>
           <Link to="/studio" className="dp-practice-back">
@@ -156,8 +164,13 @@ export function AlgorithmPracticeView() {
         </div>
       </header>
 
-      <div className="dp-algo-mobile-nav">
-        <button onClick={() => setCatalogOpen((value) => !value)}>
+      <div className="dp-algo-toolbar">
+        <button
+          type="button"
+          aria-expanded={catalogOpen}
+          aria-controls="algopath-catalog"
+          onClick={() => setCatalogOpen((value) => !value)}
+        >
           {catalogOpen
             ? 'Скрыть каталог'
             : `Каталог · ${problemIndex + 1}/${catalog.problems.length}`}
@@ -165,9 +178,7 @@ export function AlgorithmPracticeView() {
         <select
           aria-label="Задача AlgoPath"
           value={problem.slug}
-          onChange={(event) =>
-            navigate(`/studio/algorithms/${encodeURIComponent(event.target.value)}`)
-          }
+          onChange={(event) => selectProblem(event.target.value)}
         >
           {catalog.problems.map((item, index) => (
             <option key={item.slug} value={item.slug}>
@@ -175,31 +186,63 @@ export function AlgorithmPracticeView() {
             </option>
           ))}
         </select>
+        {!editorExpanded && (
+          <button
+            type="button"
+            className="dp-algo-jump"
+            onClick={() => {
+              editorHeading.current?.focus({ preventScroll: true })
+              editorHeading.current?.scrollIntoView({ block: 'start' })
+            }}
+          >
+            К редактору ↓
+          </button>
+        )}
       </div>
 
-      <div className="dp-algo-layout">
-        <AlgorithmNavigator
-          catalog={catalog}
-          currentSlug={problem.slug}
-          open={catalogOpen}
-          onSelect={(slug) => navigate(`/studio/algorithms/${encodeURIComponent(slug)}`)}
-        />
+      <AlgorithmNavigator
+        catalog={catalog}
+        currentSlug={problem.slug}
+        open={catalogOpen}
+        onSelect={selectProblem}
+      />
 
-        <main className="dp-algo-problem">
+      <div className={`dp-algo-layout${editorExpanded ? ' is-editor-expanded' : ''}`}>
+        <section
+          className="dp-algo-problem"
+          id="algopath-statement"
+          aria-labelledby="algopath-problem-title"
+          hidden={editorExpanded}
+          tabIndex={0}
+        >
           <ProblemStatement
             problem={problem}
             index={problemIndex}
             solved={progressRows[problem.slug]?.status === 'solved'}
           />
-        </main>
+        </section>
 
-        <section className="dp-algo-code-pane">
+        <section className="dp-algo-code-pane" aria-labelledby="algopath-editor-title">
           <div className="dp-algo-code-heading">
             <div>
-              <span>Решение</span>
+              <h2 id="algopath-editor-title" ref={editorHeading} tabIndex={-1}>
+                Решение
+              </h2>
               <small>{progressRows[problem.slug]?.attempts ?? 0} запусков</small>
             </div>
-            <button onClick={() => saveDraft(problem.starter_code)}>Сбросить код</button>
+            <div className="dp-algo-code-controls">
+              <button
+                type="button"
+                aria-expanded={!editorExpanded}
+                aria-controls="algopath-statement"
+                onClick={() => setEditorExpanded((value) => !value)}
+              >
+                {editorExpanded ? 'Показать условие' : 'Код на всю ширину'}
+              </button>
+              <button type="button" onClick={() => saveDraft(problem.starter_code)}>
+                Сбросить код
+              </button>
+            </div>
           </div>
           <EditorTextarea
             value={code}
@@ -290,7 +333,12 @@ function AlgorithmNavigator({
         .includes(query.toLocaleLowerCase('ru')),
   )
   return (
-    <aside className={`dp-algo-navigator ${open ? 'is-open' : ''}`} aria-label="Каталог AlgoPath">
+    <aside
+      id="algopath-catalog"
+      className="dp-algo-navigator"
+      aria-label="Каталог AlgoPath"
+      hidden={!open}
+    >
       <div className="dp-algo-filters">
         <input
           value={query}
@@ -315,6 +363,7 @@ function AlgorithmNavigator({
             key={problem.slug}
             onClick={() => onSelect(problem.slug)}
             className={problem.slug === currentSlug ? 'is-active' : ''}
+            aria-current={problem.slug === currentSlug ? 'true' : undefined}
           >
             <i
               className={
@@ -350,7 +399,7 @@ function ProblemStatement({
   return (
     <article>
       <div className="dp-task-kicker">Задача {index + 1}</div>
-      <h2>{problem.title}</h2>
+      <h2 id="algopath-problem-title">{problem.title}</h2>
       <div className="dp-task-badges">
         <PracticeBadge tone={problem.difficulty}>{DIFFICULTY[problem.difficulty]}</PracticeBadge>
         <PracticeBadge tone={problem.interview_priority}>

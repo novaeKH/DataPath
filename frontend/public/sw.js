@@ -1,4 +1,4 @@
-const VERSION = 'datapath-v22-theory-editorial'
+const VERSION = 'datapath-v23-algopath-workspace'
 const SHELL_CACHE = `${VERSION}-shell`
 const STATIC_CACHE = `${VERSION}-static`
 const DATA_CACHE = `${VERSION}-data`
