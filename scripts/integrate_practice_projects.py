@@ -19,6 +19,8 @@ from typing import Any
 
 import yaml
 
+from curate_algopath import catalogue_summary, curate_algopath
+
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "frontend" / "public" / "practice-data"
 
@@ -186,26 +188,13 @@ def export_algopath(source: Path) -> dict[str, Any]:
         problem["source_file"] = path.name
         problems.append(problem)
 
-    payload = {
-        "format": "datapath-algopath",
-        "version": "1.0",
-        "source": "AlgoPath",
-        "problems": problems,
-    }
+    payload = curate_algopath(problems)
     write_json(OUTPUT / "algopath.json", payload)
     (OUTPUT / "algopath-runner.py").write_text(
         (source / "services" / "runner" / "runner.py").read_text(encoding="utf-8"),
         encoding="utf-8",
     )
-    return {
-        "problems": len(problems),
-        "topics": len({problem["topic"] for problem in problems}),
-        "priorities": dict(
-            Counter(
-                problem.get("interview_priority", "important") for problem in problems
-            )
-        ),
-    }
+    return catalogue_summary(payload)
 
 
 def main() -> None:

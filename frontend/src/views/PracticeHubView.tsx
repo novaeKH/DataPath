@@ -5,12 +5,14 @@ import { PageHeader } from '../components/ui/PageState'
 import { loadAlgorithmCatalog, loadSqlCatalog } from '../features/practice/catalog'
 import { PRACTICE_PROGRESS_EVENT, projectSummary } from '../features/practice/progress'
 import { ProgressBar } from '../features/practice/PracticeUi'
+import { formatCount } from '../lib/format'
 
 interface HubData {
   sql: ReturnType<typeof projectSummary>
   algorithms: ReturnType<typeof projectSummary>
   sqlFirst: string
   algorithmFirst: string
+  algorithmPatterns: number
 }
 
 export function PracticeHubView() {
@@ -34,6 +36,9 @@ export function PracticeHubView() {
           ),
           sqlFirst: sql.tasks[0]?.id ?? '',
           algorithmFirst: algorithms.problems[0]?.slug ?? '',
+          algorithmPatterns:
+            algorithms.groups?.length ??
+            new Set(algorithms.problems.map((problem) => problem.topic)).size,
         })
       } catch (loadError) {
         if (active)
@@ -89,8 +94,12 @@ export function PracticeHubView() {
             accent="python"
             eyebrow="AlgoPath"
             title="Python-алгоритмы для DS/ML интервью"
-            description="71 отобранная задача: массивы, hash map, sliding window, деревья, графы, heap, backtracking и dynamic programming."
-            facts={['71 задача', '14 тем', 'Python/WASM · offline']}
+            description="Базовые задачи и прикладные вариации: от словарей и скользящего окна до Top-K и метрик ранжирования."
+            facts={[
+              formatCount(data.algorithms.total, 'задача', 'задачи', 'задач'),
+              formatCount(data.algorithmPatterns, 'паттерн', 'паттерна', 'паттернов'),
+              'Python/WASM · offline',
+            ]}
             solved={data.algorithms.solved}
             total={data.algorithms.total}
             to={`/studio/algorithms/${encodeURIComponent(data.algorithms.recent ?? data.algorithmFirst)}`}

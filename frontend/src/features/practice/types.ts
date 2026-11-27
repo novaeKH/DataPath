@@ -73,6 +73,7 @@ export interface AlgorithmProblem {
   pattern: string
   interview_priority: 'core' | 'important' | 'stretch'
   why_relevant_ru?: string
+  reference?: { label: string; url: string }
   prerequisites: string[]
   statement_ru: string
   input_description_ru: string
@@ -100,6 +101,7 @@ export interface AlgorithmCatalog {
   format: 'datapath-algopath'
   version: string
   source: string
+  groups?: { id: string; title: string; description: string }[]
   problems: AlgorithmProblem[]
 }
 

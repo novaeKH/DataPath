@@ -16,9 +16,8 @@ case library больше не участвуют в пользовательс�
 
 ## AlgoPath
 
-- Source: соседний `AlgoPath` (read-only).
-- Snapshot: 71 задача, 14 тем, русские условия, examples, constraints, starter code,
-  public/hidden tests, solution и explanation.
+- Источники: соседний `AlgoPath` и авторские упражнения в `content/practice`.
+- Подборка: 29 задач в девяти группах паттернов, от двух до четырёх упражнений на группу. См. [интеграцию AlgoPath](algopath-integration.md).
 - Runtime: self-hosted Pyodide и исходный AlgoPath runner в отдельном Worker.
 - Ограничение выполнения защищает интерфейс от бесконечного цикла; после timeout worker создаётся
   заново. Весь код исполняется локально, без отправки на сервер.

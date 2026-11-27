@@ -1,0 +1,1150 @@
+[
+  {
+    "id": "ds-aggregate-by-key",
+    "slug": "ds-aggregate-by-key",
+    "title": "Выручка по категориям",
+    "difficulty": "easy",
+    "pattern": "Агрегация в словаре",
+    "interview_priority": "core",
+    "why_relevant_ru": "Простейший аналог групповой агрегации в витрине данных.",
+    "prerequisites": [],
+    "statement_ru": "Каждая покупка задана парой `[категория, сумма]`. Посчитайте чистую выручку для каждой категории. Отрицательная сумма означает возврат, а категория с итоговым нулём должна остаться в результате.",
+    "input_description_ru": "`rows` — список пар `[str, int]`.",
+    "output_description_ru": "Словарь `{категория: итоговая сумма}`.",
+    "constraints_ru": [
+      "До 200 000 строк. Суммы заданы в целых копейках."
+    ],
+    "edge_cases_ru": [
+      "Пустой список, возвраты, итоговый ноль."
+    ],
+    "function_name": "revenue_by_category",
+    "function_signature": "def revenue_by_category(rows):",
+    "starter_code": "def revenue_by_category(rows):\n    # Напишите решение здесь\n    pass\n",
+    "examples": [
+      {
+        "input_json": "{\"rows\":[[\"books\",5],[\"games\",7],[\"books\",-5]]}",
+        "output_json": "{\"books\":0,\"games\":7}",
+        "explanation_ru": "Возврат компенсирует покупку. Категория books остаётся в словаре."
+      },
+      {
+        "input_json": "{\"rows\":[]}",
+        "output_json": "{}",
+        "explanation_ru": "Без покупок нет категорий."
+      }
+    ],
+    "public_tests": [
+      {
+        "input_json": "{\"rows\":[[\"books\",5],[\"games\",7],[\"books\",-5]]}",
+        "output_json": "{\"books\":0,\"games\":7}"
+      },
+      {
+        "input_json": "{\"rows\":[]}",
+        "output_json": "{}"
+      }
+    ],
+    "hidden_tests": [
+      {
+        "input_json": "{\"rows\":[[\"a\",0]]}",
+        "output_json": "{\"a\":0}"
+      },
+      {
+        "input_json": "{\"rows\":[[\"x\",-9],[\"y\",3],[\"x\",2]]}",
+        "output_json": "{\"x\":-7,\"y\":3}"
+      },
+      {
+        "input_json": "{\"rows\":[[\"a\",2],[\"a\",2],[\"a\",2]]}",
+        "output_json": "{\"a\":6}"
+      }
+    ],
+    "canonical_solution": "def revenue_by_category(rows):\n    totals = {}\n    for category, amount in rows:\n        totals[category] = totals.get(category, 0) + amount\n    return totals\n",
+    "explanation_ru": "После каждой строки значение по ключу равно сумме всех обработанных покупок этой категории. Первый раз начинаем с нуля. Повторяющиеся строки учитываем отдельно.",
+    "time_complexity": "O(n) в среднем",
+    "space_complexity": "O(u)",
+    "common_mistakes_ru": [
+      "Перезаписывать итог последней суммой.",
+      "Удалять категории с нулевой выручкой."
+    ],
+    "related_problem_slugs": [],
+    "source_file": "DataPath DS"
+  },
+  {
+    "id": "ds-merge-sorted-logs",
+    "slug": "ds-merge-sorted-logs",
+    "title": "Слияние двух журналов событий",
+    "difficulty": "easy",
+    "pattern": "Слияние двумя указателями",
+    "interview_priority": "core",
+    "why_relevant_ru": "Так объединяют упорядоченные логи до расчёта временных признаков.",
+    "prerequisites": [],
+    "statement_ru": "Два источника отдают временные метки по возрастанию. Объедините их за один проход, сохранив повторы. Сортировать объединённый список нельзя.",
+    "input_description_ru": "`left` и `right` — списки целых чисел в неубывающем порядке.",
+    "output_description_ru": "Новый отсортированный список всех меток.",
+    "constraints_ru": [
+      "Суммарно до 200 000 меток. Исходные списки не меняются."
+    ],
+    "edge_cases_ru": [
+      "Пустой источник, совпадающие метки, сильно разная длина."
+    ],
+    "function_name": "merge_events",
+    "function_signature": "def merge_events(left, right):",
+    "starter_code": "def merge_events(left, right):\n    # Напишите решение здесь\n    pass\n",
+    "examples": [
+      {
+        "input_json": "{\"left\":[1,3,3],\"right\":[2,3,8]}",
+        "output_json": "[1,2,3,3,3,8]",
+        "explanation_ru": "Метка 3 встретилась три раза и сохраняется трижды."
+      },
+      {
+        "input_json": "{\"left\":[],\"right\":[4]}",
+        "output_json": "[4]",
+        "explanation_ru": "Единственный оставшийся источник целиком переходит в ответ."
+      }
+    ],
+    "public_tests": [
+      {
+        "input_json": "{\"left\":[1,3,3],\"right\":[2,3,8]}",
+        "output_json": "[1,2,3,3,3,8]"
+      },
+      {
+        "input_json": "{\"left\":[],\"right\":[4]}",
+        "output_json": "[4]"
+      }
+    ],
+    "hidden_tests": [
+      {
+        "input_json": "{\"left\":[],\"right\":[]}",
+        "output_json": "[]"
+      },
+      {
+        "input_json": "{\"left\":[-3,-1],\"right\":[-8,-4]}",
+        "output_json": "[-8,-4,-3,-1]"
+      },
+      {
+        "input_json": "{\"left\":[0,0,5],\"right\":[0,1]}",
+        "output_json": "[0,0,0,1,5]"
+      }
+    ],
+    "canonical_solution": "def merge_events(left, right):\n    output = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            output.append(left[i])\n            i += 1\n        else:\n            output.append(right[j])\n            j += 1\n    output.extend(left[i:])\n    output.extend(right[j:])\n    return output\n",
+    "explanation_ru": "На каждом шаге минимальная оставшаяся метка находится в начале одного из двух непрочитанных хвостов. Переносим её и сдвигаем только указатель этого источника.",
+    "time_complexity": "O(n + m)",
+    "space_complexity": "O(n + m) с результатом",
+    "common_mistakes_ru": [
+      "Терять повторы, используя set.",
+      "Забывать дописать хвост второго списка."
+    ],
+    "related_problem_slugs": [],
+    "source_file": "DataPath DS"
+  },
+  {
+    "id": "ds-asof-feature-join",
+    "slug": "ds-asof-feature-join",
+    "title": "Последнее известное значение признака",
+    "difficulty": "medium",
+    "pattern": "Временной join двумя указателями",
+    "interview_priority": "important",
+    "why_relevant_ru": "Это временное соединение для сборки признаков без утечки будущего.",
+    "prerequisites": [],
+    "statement_ru": "Для каждого момента прогноза найдите последнее обновление признака, которое уже произошло. Обновление в момент прогноза доступно. Из нескольких обновлений с одной меткой берите последнее по входному порядку.",
+    "input_description_ru": "`times` — отсортированные целые метки. `updates` — пары `[время, значение]`, упорядоченные по времени.",
+    "output_description_ru": "Список значений или `None`, если ещё не было обновлений.",
+    "constraints_ru": [
+      "До 200 000 запросов и обновлений. Значения — целые числа. Требуется один проход по каждому списку."
+    ],
+    "edge_cases_ru": [
+      "Запрос до первого обновления, точное совпадение, повтор времени или значение 0."
+    ],
+    "function_name": "attach_last_value",
+    "function_signature": "def attach_last_value(times, updates):",
+    "starter_code": "def attach_last_value(times, updates):\n    # Напишите решение здесь\n    pass\n",
+    "examples": [
+      {
+        "input_json": "{\"times\":[1,3,4,7],\"updates\":[[3,8],[3,9],[5,4]]}",
+        "output_json": "[null,9,9,4]",
+        "explanation_ru": "В момент 3 видим оба обновления и берём второе. В момент 4 последнее известное значение всё ещё 9."
+      },
+      {
+        "input_json": "{\"times\":[0,4],\"updates\":[]}",
+        "output_json": "[null,null]",
+        "explanation_ru": "До первого обновления признак отсутствует."
+      }
+    ],
+    "public_tests": [
+      {
+        "input_json": "{\"times\":[1,3,4,7],\"updates\":[[3,8],[3,9],[5,4]]}",
+        "output_json": "[null,9,9,4]"
+      },
+      {
+        "input_json": "{\"times\":[0,4],\"updates\":[]}",
+        "output_json": "[null,null]"
+      }
+    ],
+    "hidden_tests": [
+      {
+        "input_json": "{\"times\":[],\"updates\":[[4,9]]}",
+        "output_json": "[]"
+      },
+      {
+        "input_json": "{\"times\":[4,4,8],\"updates\":[[4,0],[8,-2]]}",
+        "output_json": "[0,0,-2]"
+      },
+      {
+        "input_json": "{\"times\":[0,1],\"updates\":[[2,9]]}",
+        "output_json": "[null,null]"
+      }
+    ],
+    "canonical_solution": "def attach_last_value(times, updates):\n    values = []\n    last_value = None\n    i = 0\n    for timestamp in times:\n        while i < len(updates) and updates[i][0] <= timestamp:\n            last_value = updates[i][1]\n            i += 1\n        values.append(last_value)\n    return values\n",
+    "explanation_ru": "Указатель обновлений никогда не возвращается назад, поскольку прогнозы упорядочены. Перед записью результата забираем все изменения с временем не позже текущего прогноза.",
+    "time_complexity": "O(n + m)",
+    "space_complexity": "O(1) без результата",
+    "common_mistakes_ru": [
+      "Взять ближайшее обновление из будущего.",
+      "Взять первое обновление при совпадающих метках."
+    ],
+    "related_problem_slugs": [],
+    "source_file": "DataPath DS"
+  },
+  {
+    "id": "ds-rolling-transaction-volume",
+    "slug": "ds-rolling-transaction-volume",
+    "title": "Оборот за последние Δ секунд",
+    "difficulty": "medium",
+    "pattern": "Скользящее окно по времени",
+    "interview_priority": "important",
+    "why_relevant_ru": "Типичный признак в антифроде, где особенно важна граница времени.",
+    "prerequisites": [],
+    "statement_ru": "Для каждой операции посчитайте сумму этой и всех уже просмотренных операций в интервале `(t − width, t]`. Если две операции имеют одну метку, более поздняя по входу попадёт только в собственный и последующие ответы.",
+    "input_description_ru": "`events` — пары `[время, сумма]` в неубывающем порядке времени. `width > 0`.",
+    "output_description_ru": "Список сумм, по одной на операцию.",
+    "constraints_ru": [
+      "До 200 000 операций. Сумма может быть отрицательной. Левая граница исключается."
+    ],
+    "edge_cases_ru": [
+      "Точное попадание на границу, повторы секунд, отрицательные операции."
+    ],
+    "function_name": "rolling_amount",
+    "function_signature": "def rolling_amount(events, width):",
+    "starter_code": "def rolling_amount(events, width):\n    # Напишите решение здесь\n    pass\n",
+    "examples": [
+      {
+        "input_json": "{\"events\":[[1,5],[2,4],[4,6],[4,-2]],\"width\":3}",
+        "output_json": "[5,9,10,8]",
+        "explanation_ru": "В момент 4 операция с меткой 1 вышла из окна. Вторая операция в эту же секунду уменьшает сумму на 2."
+      },
+      {
+        "input_json": "{\"events\":[[0,7],[10,4]],\"width\":2}",
+        "output_json": "[7,4]",
+        "explanation_ru": "Длинный разрыв полностью очищает окно."
+      }
+    ],
+    "public_tests": [
+      {
+        "input_json": "{\"events\":[[1,5],[2,4],[4,6],[4,-2]],\"width\":3}",
+        "output_json": "[5,9,10,8]"
+      },
+      {
+        "input_json": "{\"events\":[[0,7],[10,4]],\"width\":2}",
+        "output_json": "[7,4]"
+      }
+    ],
+    "hidden_tests": [
+      {
+        "input_json": "{\"events\":[],\"width\":2}",
+        "output_json": "[]"
+      },
+      {
+        "input_json": "{\"events\":[[1,1],[2,2],[2,3]],\"width\":1}",
+        "output_json": "[1,2,5]"
+      },
+      {
+        "input_json": "{\"events\":[[0,-6],[2,4],[3,1]],\"width\":9}",
+        "output_json": "[-6,-2,-1]"
+      },
+      {
+        "input_json": "{\"events\":[[0,1],[1,2],[4,3]],\"width\":3}",
+        "output_json": "[1,3,3]"
+      }
+    ],
+    "canonical_solution": "def rolling_amount(events, width):\n    left = total = 0\n    result = []\n    for timestamp, amount in events:\n        total += amount\n        while events[left][0] <= timestamp - width:\n            total -= events[left][1]\n            left += 1\n        result.append(total)\n    return result\n",
+    "explanation_ru": "Каждая операция входит в окно и выходит из него максимум один раз. Сумму можно обновлять вычитанием, даже если отдельные значения отрицательные: границу окна определяет время.",
+    "time_complexity": "O(n)",
+    "space_complexity": "O(1) без результата",
+    "common_mistakes_ru": [
+      "Сохранять операцию на исключённой левой границе.",
+      "Двигать границу по сумме вместо времени."
+    ],
+    "related_problem_slugs": [],
+    "source_file": "DataPath DS"
+  },
+  {
+    "id": "ds-conversion-in-ranges",
+    "slug": "ds-conversion-in-ranges",
+    "title": "Конверсия в диапазонах дней",
+    "difficulty": "medium",
+    "pattern": "Два массива префиксных сумм",
+    "interview_priority": "important",
+    "why_relevant_ru": "Полезно для витрин по временным диапазонам и корректной агрегации ratio-метрик.",
+    "prerequisites": [],
+    "statement_ru": "Для каждого запроса `[l, r)` верните отношение общего числа покупок к общему числу визитов на этих днях. Если визитов нет, конверсия по договору равна `0.0`.",
+    "input_description_ru": "`visits` и `purchases` — списки одинаковой длины. `queries` — пары индексов с `0 ≤ l ≤ r ≤ n`.",
+    "output_description_ru": "Список конверсий в порядке запросов.",
+    "constraints_ru": [
+      "До 200 000 дней и столько же запросов. `0 ≤ purchases[i] ≤ visits[i]`. Требуется O(n + q)."
+    ],
+    "edge_cases_ru": [
+      "Пустой диапазон, ноль визитов, дни с разным объёмом трафика."
+    ],
+    "function_name": "range_conversion",
+    "function_signature": "def range_conversion(visits, purchases, queries):",
+    "starter_code": "def range_conversion(visits, purchases, queries):\n    # Напишите решение здесь\n    pass\n",
+    "examples": [
+      {
+        "input_json": "{\"visits\":[10,2,8],\"purchases\":[2,1,0],\"queries\":[[0,2],[2,3],[0,3]]}",
+        "output_json": "[0.25,0,0.15]",
+        "explanation_ru": "Для первых двух дней делим 3 на 12, а не усредняем 20% и 50%."
+      },
+      {
+        "input_json": "{\"visits\":[0,0],\"purchases\":[0,0],\"queries\":[[0,2],[1,1]]}",
+        "output_json": "[0,0]",
+        "explanation_ru": "У диапазона без визитов конверсия определена как 0."
+      }
+    ],
+    "public_tests": [
+      {
+        "input_json": "{\"visits\":[10,2,8],\"purchases\":[2,1,0],\"queries\":[[0,2],[2,3],[0,3]]}",
+        "output_json": "[0.25,0,0.15]"
+      },
+      {
+        "input_json": "{\"visits\":[0,0],\"purchases\":[0,0],\"queries\":[[0,2],[1,1]]}",
+        "output_json": "[0,0]"
+      }
+    ],
+    "hidden_tests": [
+      {
+        "input_json": "{\"visits\":[],\"purchases\":[],\"queries\":[[0,0]]}",
+        "output_json": "[0]"
+      },
+      {
+        "input_json": "{\"visits\":[99,1],\"purchases\":[0,1],\"queries\":[[0,2],[1,2]]}",
+        "output_json": "[0.01,1]"
+      },
+      {
+        "input_json": "{\"visits\":[10],\"purchases\":[1],\"queries\":[]}",
+        "output_json": "[]"
+      }
+    ],
+    "canonical_solution": "def range_conversion(visits, purchases, queries):\n    visit_prefix = [0]\n    purchase_prefix = [0]\n    for visit_count, purchase_count in zip(visits, purchases):\n        visit_prefix.append(visit_prefix[-1] + visit_count)\n        purchase_prefix.append(purchase_prefix[-1] + purchase_count)\n    result = []\n    for left, right in queries:\n        count = visit_prefix[right] - visit_prefix[left]\n        buyers = purchase_prefix[right] - purchase_prefix[left]\n        result.append(buyers / count if count else 0.0)\n    return result\n",
+    "explanation_ru": "Храните отдельно накопленные числители и знаменатели. Разность префиксов даёт суммы на [l,r) за O(1). Делить нужно уже после суммирования.",
+    "time_complexity": "O(n + q)",
+    "space_complexity": "O(n) без результата",
+    "common_mistakes_ru": [
+      "Усреднять дневные конверсии без весов.",
+      "Считать правую границу включительно."
+    ],
+    "related_problem_slugs": [],
+    "source_file": "DataPath DS"
+  },
+  {
+    "id": "ds-count-scores-in-range",
+    "slug": "ds-count-scores-in-range",
+    "title": "Сколько оценок попало в диапазон",
+    "difficulty": "medium",
+    "pattern": "Две границы бинарного поиска",
+    "interview_priority": "important",
+    "why_relevant_ru": "Так считают попадания между порогами модели без повторного прохода по данным.",
+    "prerequisites": [],
+    "statement_ru": "Для каждой пары `[low, high]` посчитайте, сколько отсортированных оценок лежат между границами включительно. Каждый повтор учитывается отдельно.",
+    "input_description_ru": "`scores` — неубывающий список целых оценок. `queries` — пары целых границ, `low ≤ high`.",
+    "output_description_ru": "Список целых счётчиков по запросам.",
+    "constraints_ru": [
+      "До 200 000 оценок и запросов. На запрос — O(log(n + 1)); можно использовать `bisect`."
+    ],
+    "edge_cases_ru": [
+      "Все оценки одинаковы, границы вне массива, границы равны."
+    ],
+    "function_name": "count_scores",
+    "function_signature": "def count_scores(scores, queries):",
+    "starter_code": "def count_scores(scores, queries):\n    # Напишите решение здесь\n    pass\n",
+    "examples": [
+      {
+        "input_json": "{\"scores\":[1,2,2,4,7],\"queries\":[[2,4],[2,2],[5,6]]}",
+        "output_json": "[3,2,0]",
+        "explanation_ru": "Поиск должен захватить обе двойки и правую границу 4."
+      },
+      {
+        "input_json": "{\"scores\":[],\"queries\":[[0,10]]}",
+        "output_json": "[0]",
+        "explanation_ru": "Пустой набор не содержит попаданий."
+      }
+    ],
+    "public_tests": [
+      {
+        "input_json": "{\"scores\":[1,2,2,4,7],\"queries\":[[2,4],[2,2],[5,6]]}",
+        "output_json": "[3,2,0]"
+      },
+      {
+        "input_json": "{\"scores\":[],\"queries\":[[0,10]]}",
+        "output_json": "[0]"
+      }
+    ],
+    "hidden_tests": [
+      {
+        "input_json": "{\"scores\":[4,4,4],\"queries\":[[4,4],[0,3],[5,9]]}",
+        "output_json": "[3,0,0]"
+      },
+      {
+        "input_json": "{\"scores\":[-2,0,3],\"queries\":[[-99,99],[-2,0]]}",
+        "output_json": "[3,2]"
+      },
+      {
+        "input_json": "{\"scores\":[0],\"queries\":[]}",
+        "output_json": "[]"
+      }
+    ],
+    "canonical_solution": "from bisect import bisect_left, bisect_right\n\ndef count_scores(scores, queries):\n    return [bisect_right(scores, high) - bisect_left(scores, low) for low, high in queries]\n",
+    "explanation_ru": "Найдите первую позицию со значением не ниже low и первую позицию со значением строго выше high. Разность индексов даёт размер полуоткрытого среза, содержащего все нужные оценки.",
+    "time_complexity": "O(q log(n + 1) + q)",
+    "space_complexity": "O(1) без результата",
+    "common_mistakes_ru": [
+      "Использовать bisect_left для включённой верхней границы.",
+      "Останавливать поиск на любом совпадении и терять повторы."
+    ],
+    "related_problem_slugs": [],
+    "source_file": "DataPath DS"
+  },
+  {
+    "id": "ds-sessionize-events",
+    "slug": "ds-sessionize-events",
+    "title": "Разбить события на сессии",
+    "difficulty": "medium",
+    "pattern": "Сортировка и линейный проход",
+    "interview_priority": "important",
+    "why_relevant_ru": "Сессионизация нужна в продуктовой аналитике и признаках рекомендаций.",
+    "prerequisites": [],
+    "statement_ru": "Сгруппируйте журнал по пользователям. Для каждого пользователя упорядочьте его события по времени. Новая сессия начинается, когда с предыдущего события прошло строго больше `gap` секунд.",
+    "input_description_ru": "`events` — пары `[user_id, timestamp]` в произвольном порядке, `gap ≥ 0`.",
+    "output_description_ru": "Список `[user_id, первая метка, последняя метка, число событий]`, отсортированный по ID пользователя, затем по первой метке.",
+    "constraints_ru": [
+      "До 200 000 событий. `user_id` — строка. Повтор метки считается отдельным событием."
+    ],
+    "edge_cases_ru": [
+      "Перемешанные пользователи, равные времена, разрыв ровно gap."
+    ],
+    "function_name": "user_sessions",
+    "function_signature": "def user_sessions(events, gap):",
+    "starter_code": "def user_sessions(events, gap):\n    # Напишите решение здесь\n    pass\n",
+    "examples": [
+      {
+        "input_json": "{\"events\":[[\"b\",2],[\"a\",10],[\"a\",0],[\"a\",5],[\"a\",20]],\"gap\":5}",
+        "output_json": "[[\"a\",0,10,3],[\"a\",20,20,1],[\"b\",2,2,1]]",
+        "explanation_ru": "Разрывы 5 входят в ту же сессию, разрыв 10 открывает новую."
+      },
+      {
+        "input_json": "{\"events\":[[\"u\",1],[\"u\",1],[\"u\",2]],\"gap\":0}",
+        "output_json": "[[\"u\",1,1,2],[\"u\",2,2,1]]",
+        "explanation_ru": "Два события в одну секунду остаются в одной сессии."
+      }
+    ],
+    "public_tests": [
+      {
+        "input_json": "{\"events\":[[\"b\",2],[\"a\",10],[\"a\",0],[\"a\",5],[\"a\",20]],\"gap\":5}",
+        "output_json": "[[\"a\",0,10,3],[\"a\",20,20,1],[\"b\",2,2,1]]"
+      },
+      {
+        "input_json": "{\"events\":[[\"u\",1],[\"u\",1],[\"u\",2]],\"gap\":0}",
+        "output_json": "[[\"u\",1,1,2],[\"u\",2,2,1]]"
+      }
+    ],
+    "hidden_tests": [
+      {
+        "input_json": "{\"events\":[],\"gap\":3}",
+        "output_json": "[]"
+      },
+      {
+        "input_json": "{\"events\":[[\"u\",20],[\"u\",0],[\"u\",10]],\"gap\":10}",
+        "output_json": "[[\"u\",0,20,3]]"
+      },
+      {
+        "input_json": "{\"events\":[[\"b\",3],[\"a\",3]],\"gap\":50}",
+        "output_json": "[[\"a\",3,3,1],[\"b\",3,3,1]]"
+      },
+      {
+        "input_json": "{\"events\":[[\"u\",6],[\"u\",0]],\"gap\":5}",
+        "output_json": "[[\"u\",0,0,1],[\"u\",6,6,1]]"
+      }
+    ],
+    "canonical_solution": "def user_sessions(events, gap):\n    result = []\n    for user, timestamp in sorted(events):\n        if not result or result[-1][0] != user or timestamp - result[-1][2] > gap:\n            result.append([user, timestamp, timestamp, 1])\n        else:\n            result[-1][2] = timestamp\n            result[-1][3] += 1\n    return result\n",
+    "explanation_ru": "После сортировки по паре (пользователь, время) события одной сессии смежны. Для продолжения сессии сравниваем новую метку с последней меткой этой сессии, а не с её началом.",
+    "time_complexity": "O(n log n)",
+    "space_complexity": "O(n)",
+    "common_mistakes_ru": [
+      "Сравнивать с началом сессии.",
+      "Начинать новую сессию при равенстве gap."
+    ],
+    "related_problem_slugs": [],
+    "source_file": "DataPath DS"
+  },
+  {
+    "id": "ds-top-scored-items",
+    "slug": "ds-top-scored-items",
+    "title": "Top-K кандидатов по оценке",
+    "difficulty": "medium",
+    "pattern": "Ограниченная куча и правило ничьей",
+    "interview_priority": "important",
+    "why_relevant_ru": "Отбор кандидатов в поиске и рекомендациях при ограниченной памяти.",
+    "prerequisites": [],
+    "statement_ru": "Каждый кандидат задан ID и оценкой. Верните ID первых `k` по убыванию оценки. При равенстве оценки меньший ID должен стоять раньше. Используйте рабочую память O(k) без сортировки всего входа.",
+    "input_description_ru": "`items` — пары `[id, score]` из целых чисел, ID уникальны. `k ≥ 0`.",
+    "output_description_ru": "Список ID в порядке выдачи. Если кандидатов меньше `k`, верните всех.",
+    "constraints_ru": [
+      "До 200 000 кандидатов. Оценки могут быть отрицательными."
+    ],
+    "edge_cases_ru": [
+      "k = 0, оценка на границе top-k совпала, отрицательные оценки."
+    ],
+    "function_name": "top_scored_items",
+    "function_signature": "def top_scored_items(items, k):",
+    "starter_code": "def top_scored_items(items, k):\n    # Напишите решение здесь\n    pass\n",
+    "examples": [
+      {
+        "input_json": "{\"items\":[[10,4],[7,4],[8,5],[2,1]],\"k\":2}",
+        "output_json": "[8,7]",
+        "explanation_ru": "ID 8 выигрывает по оценке. Из двух кандидатов с оценкой 4 берём меньший ID."
+      },
+      {
+        "input_json": "{\"items\":[[2,-3],[1,-3]],\"k\":4}",
+        "output_json": "[1,2]",
+        "explanation_ru": "Возвращаем обоих в порядке меньшего ID."
+      }
+    ],
+    "public_tests": [
+      {
+        "input_json": "{\"items\":[[10,4],[7,4],[8,5],[2,1]],\"k\":2}",
+        "output_json": "[8,7]"
+      },
+      {
+        "input_json": "{\"items\":[[2,-3],[1,-3]],\"k\":4}",
+        "output_json": "[1,2]"
+      }
+    ],
+    "hidden_tests": [
+      {
+        "input_json": "{\"items\":[[1,7]],\"k\":0}",
+        "output_json": "[]"
+      },
+      {
+        "input_json": "{\"items\":[],\"k\":2}",
+        "output_json": "[]"
+      },
+      {
+        "input_json": "{\"items\":[[5,1],[1,1],[3,1]],\"k\":1}",
+        "output_json": "[1]"
+      },
+      {
+        "input_json": "{\"items\":[[4,8],[2,10],[9,8],[1,7],[6,8]],\"k\":4}",
+        "output_json": "[2,4,6,9]"
+      }
+    ],
+    "canonical_solution": "from heapq import heappush, heapreplace\n\ndef top_scored_items(items, k):\n    if k == 0:\n        return []\n    heap = []\n    for item_id, score in items:\n        candidate = (score, -item_id)\n        if len(heap) < k:\n            heappush(heap, candidate)\n        elif candidate > heap[0]:\n            heapreplace(heap, candidate)\n    return [-neg_id for _, neg_id in sorted(heap, reverse=True)]\n",
+    "explanation_ru": "Корень минимальной кучи — худший среди сохранённых. Ключ (score, −id) делает меньший ID предпочтительным при равенстве оценки. Сортируем только финальных кандидатов.",
+    "time_complexity": "O(n log(min(n, k) + 1)) при k > 0",
+    "space_complexity": "O(min(n, k))",
+    "common_mistakes_ru": [
+      "Обратить правило ничьей, взяв ключ (score, id).",
+      "Вернуть внутренний порядок кучи вместо ранжированной выдачи."
+    ],
+    "related_problem_slugs": [],
+    "source_file": "DataPath DS"
+  },
+  {
+    "id": "ds-merge-k-streams",
+    "slug": "ds-merge-k-streams",
+    "title": "Слияние K потоков",
+    "difficulty": "medium",
+    "pattern": "Куча из голов потоков",
+    "interview_priority": "important",
+    "why_relevant_ru": "Объединение отсортированных партиций логов или кандидатов.",
+    "prerequisites": [],
+    "statement_ru": "Есть `k` списков временных меток, каждый отсортирован по возрастанию. Верните один отсортированный список, включая повторы. Используйте кучу, которая хранит не больше одной метки на поток.",
+    "input_description_ru": "`streams` — список списков целых чисел в неубывающем порядке.",
+    "output_description_ru": "Общий отсортированный список меток.",
+    "constraints_ru": [
+      "Суммарно до 200 000 меток. Пустые потоки допустимы."
+    ],
+    "edge_cases_ru": [
+      "Ноль потоков, пустые потоки между непустыми, одинаковые значения."
+    ],
+    "function_name": "merge_sorted_streams",
+    "function_signature": "def merge_sorted_streams(streams):",
+    "starter_code": "def merge_sorted_streams(streams):\n    # Напишите решение здесь\n    pass\n",
+    "examples": [
+      {
+        "input_json": "{\"streams\":[[1,4,9],[2,4],[3,7]]}",
+        "output_json": "[1,2,3,4,4,7,9]",
+        "explanation_ru": "Каждый поток сохраняет свой порядок, обе четвёрки остаются."
+      },
+      {
+        "input_json": "{\"streams\":[[],[0,0],[]]}",
+        "output_json": "[0,0]",
+        "explanation_ru": "Пустые потоки пропускаем, а нули сохраняем."
+      }
+    ],
+    "public_tests": [
+      {
+        "input_json": "{\"streams\":[[1,4,9],[2,4],[3,7]]}",
+        "output_json": "[1,2,3,4,4,7,9]"
+      },
+      {
+        "input_json": "{\"streams\":[[],[0,0],[]]}",
+        "output_json": "[0,0]"
+      }
+    ],
+    "hidden_tests": [
+      {
+        "input_json": "{\"streams\":[]}",
+        "output_json": "[]"
+      },
+      {
+        "input_json": "{\"streams\":[[],[]]}",
+        "output_json": "[]"
+      },
+      {
+        "input_json": "{\"streams\":[[-8,-2],[0,7],[-8,-3,9]]}",
+        "output_json": "[-8,-8,-3,-2,0,7,9]"
+      },
+      {
+        "input_json": "{\"streams\":[[5,5,5],[5],[5,5]]}",
+        "output_json": "[5,5,5,5,5,5]"
+      }
+    ],
+    "canonical_solution": "from heapq import heapify, heappop, heappush\n\ndef merge_sorted_streams(streams):\n    heap = [(stream[0], i, 0) for i, stream in enumerate(streams) if stream]\n    heapify(heap)\n    merged = []\n    while heap:\n        value, i, j = heappop(heap)\n        merged.append(value)\n        if j + 1 < len(streams[i]):\n            heappush(heap, (streams[i][j + 1], i, j + 1))\n    return merged\n",
+    "explanation_ru": "Глобальный минимум лежит среди первых непрочитанных элементов. Сняв голову одного потока, кладём следующую голову только этого потока. В Python готовый потоковый вариант есть в heapq.merge.",
+    "time_complexity": "O(k + N log(k + 1))",
+    "space_complexity": "O(k) без результата",
+    "common_mistakes_ru": [
+      "Забыть продвинуть поток после heappop.",
+      "Положить в кучу все метки вместо одной на поток."
+    ],
+    "related_problem_slugs": [],
+    "source_file": "DataPath DS"
+  },
+  {
+    "id": "ds-confusion-matrix",
+    "slug": "ds-confusion-matrix",
+    "title": "Матрица ошибок по порогу",
+    "difficulty": "easy",
+    "pattern": "Линейный подсчёт",
+    "interview_priority": "core",
+    "why_relevant_ru": "Фундамент проверки бинарной модели и объяснения влияния порога.",
+    "prerequisites": [],
+    "statement_ru": "Превратите каждую оценку в предсказание 1 при `score >= threshold`, иначе 0. Посчитайте четыре количества: TP, FP, TN и FN.",
+    "input_description_ru": "`labels` — список из 0 и 1, `scores` — список чисел той же длины, `threshold` — число.",
+    "output_description_ru": "Список `[TP, FP, TN, FN]` в указанном порядке.",
+    "constraints_ru": [
+      "До 200 000 пар. Равенство порогу считается положительным предсказанием."
+    ],
+    "edge_cases_ru": [
+      "Все оценки равны порогу, отсутствие одного класса, пустые входы."
+    ],
+    "function_name": "threshold_confusion",
+    "function_signature": "def threshold_confusion(labels, scores, threshold):",
+    "starter_code": "def threshold_confusion(labels, scores, threshold):\n    # Напишите решение здесь\n    pass\n",
+    "examples": [
+      {
+        "input_json": "{\"labels\":[1,0,0,1],\"scores\":[0.9,0.5,0.4,0.2],\"threshold\":0.5}",
+        "output_json": "[1,1,1,1]",
+        "explanation_ru": "Объект с оценкой 0.5 даёт FP. Последний объект даёт FN."
+      },
+      {
+        "input_json": "{\"labels\":[0,0],\"scores\":[0.1,0.3],\"threshold\":0.4}",
+        "output_json": "[0,0,2,0]",
+        "explanation_ru": "Оба отрицательных объекта классифицированы верно."
+      }
+    ],
+    "public_tests": [
+      {
+        "input_json": "{\"labels\":[1,0,0,1],\"scores\":[0.9,0.5,0.4,0.2],\"threshold\":0.5}",
+        "output_json": "[1,1,1,1]"
+      },
+      {
+        "input_json": "{\"labels\":[0,0],\"scores\":[0.1,0.3],\"threshold\":0.4}",
+        "output_json": "[0,0,2,0]"
+      }
+    ],
+    "hidden_tests": [
+      {
+        "input_json": "{\"labels\":[],\"scores\":[],\"threshold\":0}",
+        "output_json": "[0,0,0,0]"
+      },
+      {
+        "input_json": "{\"labels\":[1,1,0],\"scores\":[0.5,0.5,0.5],\"threshold\":0.5}",
+        "output_json": "[2,1,0,0]"
+      },
+      {
+        "input_json": "{\"labels\":[0,0,1],\"scores\":[1,1,0],\"threshold\":0.5}",
+        "output_json": "[0,2,0,1]"
+      }
+    ],
+    "canonical_solution": "def threshold_confusion(labels, scores, threshold):\n    tp = fp = tn = fn = 0\n    for label, score in zip(labels, scores):\n        if score >= threshold:\n            if label == 1:\n                tp += 1\n            else:\n                fp += 1\n        elif label == 0:\n            tn += 1\n        else:\n            fn += 1\n    return [tp, fp, tn, fn]\n",
+    "explanation_ru": "Разветвляемся по двум признакам: предсказанный класс и фактический. Каждая пара увеличивает ровно один счётчик. Сумма четырёх счётчиков равна длине входа.",
+    "time_complexity": "O(n)",
+    "space_complexity": "O(1)",
+    "common_mistakes_ru": [
+      "Использовать строгий порог.",
+      "Перепутать FP и FN или порядок результата."
+    ],
+    "related_problem_slugs": [],
+    "source_file": "DataPath DS"
+  },
+  {
+    "id": "ds-precision-recall-at-k",
+    "slug": "ds-precision-recall-at-k",
+    "title": "Precision@K и Recall@K",
+    "difficulty": "easy",
+    "pattern": "Пересечение выдачи с множеством",
+    "interview_priority": "core",
+    "why_relevant_ru": "Базовая проверка поисковой или рекомендательной выдачи.",
+    "prerequisites": [],
+    "statement_ru": "Для одного запроса оцените первые `k` рекомендаций. Precision — доля релевантных среди фактически выданных позиций. Recall — доля найденных среди всех релевантных объектов. Если знаменатель равен нулю, соответствующая метрика равна `0.0`.",
+    "input_description_ru": "`ranked` — уникальные ID в порядке выдачи, `relevant` — список уникальных релевантных ID, `k ≥ 0`.",
+    "output_description_ru": "Список `[precision, recall]`.",
+    "constraints_ru": [
+      "До 200 000 ID. Если выдача короче k, знаменатель precision — фактическая длина."
+    ],
+    "edge_cases_ru": [
+      "Нет релевантных объектов, пустая выдача, k больше длины выдачи."
+    ],
+    "function_name": "precision_recall_at_k",
+    "function_signature": "def precision_recall_at_k(ranked, relevant, k):",
+    "starter_code": "def precision_recall_at_k(ranked, relevant, k):\n    # Напишите решение здесь\n    pass\n",
+    "examples": [
+      {
+        "input_json": "{\"ranked\":[4,5,8,9],\"relevant\":[5,8,10,11],\"k\":3}",
+        "output_json": "[0.6666666666666666,0.5]",
+        "explanation_ru": "Во взятых трёх позициях два попадания. Всего релевантных объектов четыре."
+      },
+      {
+        "input_json": "{\"ranked\":[2],\"relevant\":[2,3],\"k\":5}",
+        "output_json": "[1,0.5]",
+        "explanation_ru": "Для короткой выдачи precision делится на 1, recall на 2."
+      }
+    ],
+    "public_tests": [
+      {
+        "input_json": "{\"ranked\":[4,5,8,9],\"relevant\":[5,8,10,11],\"k\":3}",
+        "output_json": "[0.6666666666666666,0.5]"
+      },
+      {
+        "input_json": "{\"ranked\":[2],\"relevant\":[2,3],\"k\":5}",
+        "output_json": "[1,0.5]"
+      }
+    ],
+    "hidden_tests": [
+      {
+        "input_json": "{\"ranked\":[1,2],\"relevant\":[],\"k\":1}",
+        "output_json": "[0,0]"
+      },
+      {
+        "input_json": "{\"ranked\":[],\"relevant\":[1],\"k\":2}",
+        "output_json": "[0,0]"
+      },
+      {
+        "input_json": "{\"ranked\":[1,2],\"relevant\":[1],\"k\":0}",
+        "output_json": "[0,0]"
+      },
+      {
+        "input_json": "{\"ranked\":[8,7,9],\"relevant\":[9],\"k\":2}",
+        "output_json": "[0,0]"
+      }
+    ],
+    "canonical_solution": "def precision_recall_at_k(ranked, relevant, k):\n    truth = set(relevant)\n    size = min(k, len(ranked))\n    hits = sum(ranked[i] in truth for i in range(size))\n    return [hits / size if size else 0.0, hits / len(truth) if truth else 0.0]\n",
+    "explanation_ru": "Один числитель — число попаданий в просмотренной части выдачи. Знаменатели разные: размер показанного списка и размер полной разметки релевантности. Множество ускоряет проверку принадлежности.",
+    "time_complexity": "O(r + min(k, n)) в среднем",
+    "space_complexity": "O(r)",
+    "common_mistakes_ru": [
+      "Делить обе метрики на k.",
+      "Засчитывать релевантный объект за пределами top-k."
+    ],
+    "related_problem_slugs": [],
+    "source_file": "DataPath DS",
+    "reference": {
+      "label": "Учебник ШАД · метрики ранжирования",
+      "url": "https://education.yandex.ru/handbook/ml/article/zadacha-ranzhirovaniya"
+    }
+  },
+  {
+    "id": "ds-roc-auc-with-ties",
+    "slug": "ds-roc-auc-with-ties",
+    "title": "ROC AUC с одинаковыми оценками",
+    "difficulty": "hard",
+    "pattern": "Сортировка и подсчёт пар",
+    "interview_priority": "important",
+    "why_relevant_ru": "Проверяет одновременно понимание ROC AUC и умение оптимизировать вычисление метрики.",
+    "prerequisites": [],
+    "statement_ru": "Для каждой пары «положительный объект, отрицательный объект» присвойте 1, если оценка положительного выше, 0.5 при равенстве и 0 иначе. Верните среднее по парам. Если одного класса нет, верните `None`.",
+    "input_description_ru": "`labels` — список из 0 и 1, `scores` — числовой список той же длины.",
+    "output_description_ru": "Число от 0 до 1 или `None`, если нет пар.",
+    "constraints_ru": [
+      "До 200 000 объектов. Не перебирайте пары по одной. Требуется O(n log n)."
+    ],
+    "edge_cases_ru": [
+      "Все оценки одинаковы, отсутствует класс, идеальный или обратный порядок."
+    ],
+    "function_name": "pairwise_auc",
+    "function_signature": "def pairwise_auc(labels, scores):",
+    "starter_code": "def pairwise_auc(labels, scores):\n    # Напишите решение здесь\n    pass\n",
+    "examples": [
+      {
+        "input_json": "{\"labels\":[1,0,1,0],\"scores\":[0.8,0.4,0.4,0.2]}",
+        "output_json": "0.875",
+        "explanation_ru": "Из четырёх пар три победы и одна ничья: (3 + 0.5) / 4."
+      },
+      {
+        "input_json": "{\"labels\":[1,0,0],\"scores\":[0.1,0.1,0.1]}",
+        "output_json": "0.5",
+        "explanation_ru": "У всех пар равные оценки."
+      }
+    ],
+    "public_tests": [
+      {
+        "input_json": "{\"labels\":[1,0,1,0],\"scores\":[0.8,0.4,0.4,0.2]}",
+        "output_json": "0.875"
+      },
+      {
+        "input_json": "{\"labels\":[1,0,0],\"scores\":[0.1,0.1,0.1]}",
+        "output_json": "0.5"
+      }
+    ],
+    "hidden_tests": [
+      {
+        "input_json": "{\"labels\":[1,1],\"scores\":[0.1,0.5]}",
+        "output_json": "null"
+      },
+      {
+        "input_json": "{\"labels\":[],\"scores\":[]}",
+        "output_json": "null"
+      },
+      {
+        "input_json": "{\"labels\":[1,0],\"scores\":[0,1]}",
+        "output_json": "0"
+      },
+      {
+        "input_json": "{\"labels\":[1,1,0,0],\"scores\":[1,2,-1,0]}",
+        "output_json": "1"
+      },
+      {
+        "input_json": "{\"labels\":[0,1,0,1],\"scores\":[0.4,0.4,0.4,0.4]}",
+        "output_json": "0.5"
+      }
+    ],
+    "canonical_solution": "from itertools import groupby\n\ndef pairwise_auc(labels, scores):\n    positives = sum(labels)\n    negatives = len(labels) - positives\n    if not positives or not negatives:\n        return None\n    below = doubled_credit = 0\n    pairs = sorted(zip(scores, labels))\n    for _, group in groupby(pairs, key=lambda row: row[0]):\n        positive_here = negative_here = 0\n        for _, label in group:\n            positive_here += label\n            negative_here += 1 - label\n        doubled_credit += positive_here * (2 * below + negative_here)\n        below += negative_here\n    return doubled_credit / (2 * positives * negatives)\n",
+    "explanation_ru": "Сортируем по возрастанию оценки. Положительный объект выигрывает у всех уже обработанных отрицательных с меньшей оценкой. Внутри группы равных оценок даём половину очка за пару. Добавляем отрицательные к счётчику только после обработки всей группы.",
+    "time_complexity": "O(n log n)",
+    "space_complexity": "O(n)",
+    "common_mistakes_ru": [
+      "Начислять полное очко при одинаковых оценках.",
+      "Перебирать все пары, получая квадратичное время."
+    ],
+    "related_problem_slugs": [],
+    "source_file": "DataPath DS"
+  },
+  {
+    "id": "ds-best-future-sale-price",
+    "slug": "ds-best-future-sale-price",
+    "title": "Лучшие цены для партий товара",
+    "difficulty": "medium",
+    "pattern": "Максимум на суффиксе",
+    "interview_priority": "important",
+    "why_relevant_ru": "Оценка лучшего возможного сценария на известном горизонте. В работе с временными рядами такой максимум годится как ретроспективная оценка, но использует будущие данные.",
+    "prerequisites": [],
+    "statement_ru": "Каждое утро на склад поступает одна партия товара. Вам известна цена продажи в каждый день рассматриваемого периода. Каждую партию можно продать в день поступления или позже. Найдите максимальную суммарную выручку к концу периода.",
+    "input_description_ru": "`prices` — список цен по дням в хронологическом порядке.",
+    "output_description_ru": "Максимальная выручка за все партии.",
+    "constraints_ru": [
+      "До 200 000 дней. Цены — неотрицательные целые числа. В один день можно продать любое число партий, хранение бесплатно."
+    ],
+    "edge_cases_ru": [
+      "Пустой горизонт, постоянная цена, локальный максимум перед более выгодным днём."
+    ],
+    "function_name": "best_total_revenue",
+    "function_signature": "def best_total_revenue(prices):",
+    "starter_code": "def best_total_revenue(prices):\n    # Напишите решение здесь\n    pass\n",
+    "examples": [
+      {
+        "input_json": "{\"prices\":[3,7,2,5]}",
+        "output_json": "24",
+        "explanation_ru": "Партии первого и второго дня продаём по 7, третьего и четвёртого — по 5."
+      },
+      {
+        "input_json": "{\"prices\":[5,2,1]}",
+        "output_json": "8",
+        "explanation_ru": "Цена только падает, поэтому выгоднее продавать каждую партию в день поступления."
+      }
+    ],
+    "public_tests": [
+      {
+        "input_json": "{\"prices\":[3,7,2,5]}",
+        "output_json": "24"
+      },
+      {
+        "input_json": "{\"prices\":[5,2,1]}",
+        "output_json": "8"
+      }
+    ],
+    "hidden_tests": [
+      {
+        "input_json": "{\"prices\":[]}",
+        "output_json": "0"
+      },
+      {
+        "input_json": "{\"prices\":[8]}",
+        "output_json": "8"
+      },
+      {
+        "input_json": "{\"prices\":[4,4,4]}",
+        "output_json": "12"
+      },
+      {
+        "input_json": "{\"prices\":[0,3,1,8]}",
+        "output_json": "32"
+      },
+      {
+        "input_json": "{\"prices\":[10,2,6,1]}",
+        "output_json": "23"
+      }
+    ],
+    "canonical_solution": "def best_total_revenue(prices):\n    best_price = total = 0\n    for price in reversed(prices):\n        best_price = max(best_price, price)\n        total += best_price\n    return total\n",
+    "explanation_ru": "Продажи партий независимы, потому что у хранения и числа продаж в день нет ограничений. Для партии из дня i оптимальна максимальная цена на отрезке от i до конца. Идём справа налево и поддерживаем этот максимум без повторных проходов.",
+    "time_complexity": "O(n)",
+    "space_complexity": "O(1)",
+    "common_mistakes_ru": [
+      "Искать максимум только по уже прошедшим дням.",
+      "Применять общий максимум и к партиям, которые поступили позже него."
+    ],
+    "related_problem_slugs": [],
+    "source_file": "DataPath DS",
+    "reference": {
+      "label": "Ozon Tech · адаптация задачи «Склады» из отбора Route 256",
+      "url": "https://habr.com/ru/companies/ozontech/articles/660489/"
+    }
+  },
+  {
+    "id": "ds-mrr-at-k",
+    "slug": "ds-mrr-at-k",
+    "title": "Средний обратный ранг MRR@K",
+    "difficulty": "medium",
+    "pattern": "Первое попадание в топе",
+    "interview_priority": "important",
+    "why_relevant_ru": "MRR измеряет, насколько рано поиск находит первый подходящий результат.",
+    "prerequisites": [],
+    "statement_ru": "У каждого запроса свой ранжированный список и свой набор релевантных ID. В первых `k` позициях найдите ранг первого релевантного объекта, считая с 1. Вклад запроса — `1 / ранг`, либо 0 при отсутствии попадания. Усредните по всем запросам.",
+    "input_description_ru": "`rankings` и `relevant` — списки списков ID одинаковой длины, `k ≥ 0`.",
+    "output_description_ru": "Средний обратный ранг. При отсутствии запросов верните `0.0`.",
+    "constraints_ru": [
+      "Всего до 200 000 ID в обоих входах. Запрос без релевантных ID входит в среднее с нулевым вкладом."
+    ],
+    "edge_cases_ru": [
+      "k = 0, попадание первым, попадание ровно на k-й позиции или за пределами топа."
+    ],
+    "function_name": "mrr_at_k",
+    "function_signature": "def mrr_at_k(rankings, relevant, k):",
+    "starter_code": "def mrr_at_k(rankings, relevant, k):\n    # Напишите решение здесь\n    pass\n",
+    "examples": [
+      {
+        "input_json": "{\"rankings\":[[9,2],[4,7],[8,9]],\"relevant\":[[2],[4],[9]],\"k\":1}",
+        "output_json": "0.3333333333333333",
+        "explanation_ru": "Только второй запрос нашёл релевантный объект в первой позиции."
+      },
+      {
+        "input_json": "{\"rankings\":[[9,2],[4],[8]],\"relevant\":[[2],[4],[]],\"k\":2}",
+        "output_json": "0.5",
+        "explanation_ru": "Вклады равны 1/2, 1 и 0. Среднее равно 0.5."
+      }
+    ],
+    "public_tests": [
+      {
+        "input_json": "{\"rankings\":[[9,2],[4,7],[8,9]],\"relevant\":[[2],[4],[9]],\"k\":1}",
+        "output_json": "0.3333333333333333"
+      },
+      {
+        "input_json": "{\"rankings\":[[9,2],[4],[8]],\"relevant\":[[2],[4],[]],\"k\":2}",
+        "output_json": "0.5"
+      }
+    ],
+    "hidden_tests": [
+      {
+        "input_json": "{\"rankings\":[],\"relevant\":[],\"k\":2}",
+        "output_json": "0"
+      },
+      {
+        "input_json": "{\"rankings\":[[1]],\"relevant\":[[1]],\"k\":0}",
+        "output_json": "0"
+      },
+      {
+        "input_json": "{\"rankings\":[[],[0,1,2]],\"relevant\":[[3],[2]],\"k\":5}",
+        "output_json": "0.16666666666666666"
+      }
+    ],
+    "canonical_solution": "def mrr_at_k(rankings, relevant, k):\n    if not rankings:\n        return 0.0\n    total = 0.0\n    for ranked, labels in zip(rankings, relevant):\n        truth = set(labels)\n        for i in range(min(k, len(ranked))):\n            if ranked[i] in truth:\n                total += 1 / (i + 1)\n                break\n    return total / len(rankings)\n",
+    "explanation_ru": "Для каждого запроса останавливаемся на первом попадании. Ранг считается с 1. Запросы без попаданий не увеличивают сумму, но входят в общее число запросов.",
+    "time_complexity": "O(q + R + ∑ min(k, nᵢ)) в среднем",
+    "space_complexity": "O(max rᵢ)",
+    "common_mistakes_ru": [
+      "Суммировать вклады всех релевантных результатов по одному запросу.",
+      "Исключать из среднего запросы с нулевым вкладом."
+    ],
+    "related_problem_slugs": [],
+    "source_file": "DataPath DS",
+    "reference": {
+      "label": "Учебник ШАД · MRR",
+      "url": "https://education.yandex.ru/handbook/ml/article/zadacha-ranzhirovaniya"
+    }
+  },
+  {
+    "id": "ds-window-maximum-latency",
+    "slug": "ds-window-maximum-latency",
+    "title": "Пиковая задержка в каждом окне",
+    "difficulty": "hard",
+    "pattern": "Монотонная очередь",
+    "interview_priority": "important",
+    "why_relevant_ru": "Скользящий максимум применим к мониторингу задержек, цен и сигналов.",
+    "prerequisites": [],
+    "statement_ru": "По списку задержек верните максимальную задержку в каждом непрерывном окне из `k` элементов. Требуется линейное время, даже если размер окна близок к длине списка.",
+    "input_description_ru": "`latencies` — список целых значений; `1 ≤ k ≤ len(latencies)`.",
+    "output_description_ru": "Максимумы в порядке окон.",
+    "constraints_ru": [
+      "До 200 000 измерений. Равные задержки могут встречаться несколько раз."
+    ],
+    "edge_cases_ru": [
+      "Убывающий ряд, одинаковые максимумы, k = 1, k = n."
+    ],
+    "function_name": "rolling_peak",
+    "function_signature": "def rolling_peak(latencies, k):",
+    "starter_code": "def rolling_peak(latencies, k):\n    # Напишите решение здесь\n    pass\n",
+    "examples": [
+      {
+        "input_json": "{\"latencies\":[4,1,3,5,2,2],\"k\":3}",
+        "output_json": "[4,5,5,5]",
+        "explanation_ru": "Пока 5 остаётся в окне, она определяет максимум."
+      },
+      {
+        "input_json": "{\"latencies\":[2,2,1,1],\"k\":2}",
+        "output_json": "[2,2,1]",
+        "explanation_ru": "При уходе первой двойки вторая всё ещё остаётся в окне."
+      }
+    ],
+    "public_tests": [
+      {
+        "input_json": "{\"latencies\":[4,1,3,5,2,2],\"k\":3}",
+        "output_json": "[4,5,5,5]"
+      },
+      {
+        "input_json": "{\"latencies\":[2,2,1,1],\"k\":2}",
+        "output_json": "[2,2,1]"
+      }
+    ],
+    "hidden_tests": [
+      {
+        "input_json": "{\"latencies\":[1,2,3,4],\"k\":2}",
+        "output_json": "[2,3,4]"
+      },
+      {
+        "input_json": "{\"latencies\":[5,4,3,2,1],\"k\":3}",
+        "output_json": "[5,4,3]"
+      },
+      {
+        "input_json": "{\"latencies\":[7,1],\"k\":1}",
+        "output_json": "[7,1]"
+      },
+      {
+        "input_json": "{\"latencies\":[5,1,9],\"k\":3}",
+        "output_json": "[9]"
+      },
+      {
+        "input_json": "{\"latencies\":[5,5,5],\"k\":2}",
+        "output_json": "[5,5]"
+      }
+    ],
+    "canonical_solution": "from collections import deque\n\ndef rolling_peak(latencies, k):\n    candidates = deque()\n    result = []\n    for i, latency in enumerate(latencies):\n        if candidates and candidates[0] <= i - k:\n            candidates.popleft()\n        while candidates and latencies[candidates[-1]] <= latency:\n            candidates.pop()\n        candidates.append(i)\n        if i >= k - 1:\n            result.append(latencies[candidates[0]])\n    return result\n",
+    "explanation_ru": "Храним индексы кандидатов от наибольшего значения к наименьшему. Новая задержка вытесняет все меньшие или равные с конца: она не хуже и выйдет из окна позже. С головы удаляем просроченный индекс. Каждый индекс попадает в очередь и удаляется из неё не более одного раза.",
+    "time_complexity": "O(n)",
+    "space_complexity": "O(k) без результата",
+    "common_mistakes_ru": [
+      "Пересчитывать max на каждом срезе.",
+      "Хранить только значения, теряя срок выхода каждого кандидата."
+    ],
+    "related_problem_slugs": [],
+    "source_file": "DataPath DS"
+  },
+  {
+    "id": "ds-min-batch-capacity",
+    "slug": "ds-min-batch-capacity",
+    "title": "Минимальная вместимость пакета",
+    "difficulty": "medium",
+    "pattern": "Бинарный поиск по ответу",
+    "interview_priority": "important",
+    "why_relevant_ru": "Тренирует монотонную проверку для выбора ресурса под ограничение.",
+    "prerequisites": [],
+    "statement_ru": "Данные приходят фрагментами. Разбейте их на последовательные пакеты без перестановки и дробления фрагментов. Пакетов должно быть не больше `max_batches`. Найдите минимальный предел на суммарный размер одного пакета.",
+    "input_description_ru": "`sizes` — непустой список целых положительных размеров; `max_batches ≥ 1`.",
+    "output_description_ru": "Минимальный целый предел на размер пакета.",
+    "constraints_ru": [
+      "До 200 000 фрагментов. Каждый размер не больше 10⁹."
+    ],
+    "edge_cases_ru": [
+      "Один пакет, пакетов больше фрагментов, крупный неделимый фрагмент."
+    ],
+    "function_name": "min_batch_capacity",
+    "function_signature": "def min_batch_capacity(sizes, max_batches):",
+    "starter_code": "def min_batch_capacity(sizes, max_batches):\n    # Напишите решение здесь\n    pass\n",
+    "examples": [
+      {
+        "input_json": "{\"sizes\":[4,2,3,2],\"max_batches\":2}",
+        "output_json": "6",
+        "explanation_ru": "При пределе 6 подходят пакеты [4,2] и [3,2]. При пределе 5 нужны как минимум три."
+      },
+      {
+        "input_json": "{\"sizes\":[2,9,1],\"max_batches\":3}",
+        "output_json": "9",
+        "explanation_ru": "Каждый фрагмент помещается отдельно, но вместимость меньше 9 не вмещает второй."
+      }
+    ],
+    "public_tests": [
+      {
+        "input_json": "{\"sizes\":[4,2,3,2],\"max_batches\":2}",
+        "output_json": "6"
+      },
+      {
+        "input_json": "{\"sizes\":[2,9,1],\"max_batches\":3}",
+        "output_json": "9"
+      }
+    ],
+    "hidden_tests": [
+      {
+        "input_json": "{\"sizes\":[1,4,2],\"max_batches\":1}",
+        "output_json": "7"
+      },
+      {
+        "input_json": "{\"sizes\":[8],\"max_batches\":10}",
+        "output_json": "8"
+      },
+      {
+        "input_json": "{\"sizes\":[2,2,2,2,2],\"max_batches\":2}",
+        "output_json": "6"
+      },
+      {
+        "input_json": "{\"sizes\":[1,2,3,4,5],\"max_batches\":2}",
+        "output_json": "9"
+      }
+    ],
+    "canonical_solution": "def min_batch_capacity(sizes, max_batches):\n    low, high = max(sizes), sum(sizes)\n    while low < high:\n        limit = (low + high) // 2\n        used, current = 1, 0\n        for size in sizes:\n            if current + size > limit:\n                used += 1\n                current = 0\n            current += size\n        if used <= max_batches:\n            high = limit\n        else:\n            low = limit + 1\n    return low\n",
+    "explanation_ru": "При фиксированном пределе заполняйте пакет до первого непомещающегося фрагмента. Такое разбиение использует минимум пакетов для этого предела. Увеличение предела не ухудшает выполнимость, поэтому можно бинарным поиском найти первое подходящее значение между max(sizes) и sum(sizes).",
+    "time_complexity": "O(n log(sum(sizes) − max(sizes) + 2))",
+    "space_complexity": "O(1)",
+    "common_mistakes_ru": [
+      "Сортировать фрагменты, хотя их порядок задан.",
+      "Искать по индексам массива вместо возможной вместимости."
+    ],
+    "related_problem_slugs": [],
+    "source_file": "DataPath DS"
+  }
+]

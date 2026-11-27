@@ -1059,6 +1059,35 @@
   color: var(--dp-text-secondary);
   font-size: 0.68rem;
 }
+.dp-algo-pattern {
+  padding: 0.5rem 0;
+}
+.dp-algo-pattern + .dp-algo-pattern {
+  border-top: 1px solid var(--dp-border-subtle);
+}
+.dp-algo-pattern-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  padding: 0 0.65rem;
+}
+.dp-algo-pattern-heading h2 {
+  color: var(--dp-text-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.dp-algo-pattern-heading span,
+.dp-algo-pattern > p,
+.dp-algo-empty {
+  color: var(--dp-text-muted);
+  font-size: 0.69rem;
+}
+.dp-algo-pattern > p,
+.dp-algo-empty {
+  padding: 0.2rem 0.65rem 0.45rem;
+}
 .dp-algo-task-list button span {
   min-width: 0;
 }

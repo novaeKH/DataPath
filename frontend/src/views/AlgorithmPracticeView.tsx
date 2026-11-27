@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Button } from '../components/ui/Button'
 import { EmptyState, LoadingBlock } from '../components/ui/PageState'
+import { formatCount } from '../lib/format'
 import { runAlgorithm } from '../features/practice/algoRunner'
 import { loadAlgorithmCatalog } from '../features/practice/catalog'
 import {
@@ -22,7 +23,7 @@ import type {
 } from '../features/practice/types'
 
 const DIFFICULTY = { easy: 'Легко', medium: 'Средне', hard: 'Сложно' } as const
-const PRIORITY = { core: 'Core для DS', important: 'Важно', stretch: 'Stretch' } as const
+const PRIORITY = { core: 'Core для DS', important: 'Важно', stretch: 'Дополнительно' } as const
 
 export function AlgorithmPracticeView() {
   const { problemSlug } = useParams<{ problemSlug?: string }>()
@@ -59,7 +60,7 @@ export function AlgorithmPracticeView() {
 
   useEffect(() => {
     if (!catalog) return
-    if (!problemSlug) {
+    if (!problemSlug && catalog.problems.length) {
       navigate(`/studio/algorithms/${encodeURIComponent(catalog.problems[0].slug)}`, {
         replace: true,
       })
@@ -120,7 +121,22 @@ export function AlgorithmPracticeView() {
   })
 
   if (loadError) return <EmptyState title="AlgoPath недоступен" description={loadError} />
-  if (!catalog || !problem) return <LoadingBlock label="Загрузка AlgoPath…" rows={5} />
+  if (!catalog || (!problemSlug && catalog.problems.length)) {
+    return <LoadingBlock label="Загрузка AlgoPath…" rows={5} />
+  }
+  if (!problem) {
+    return (
+      <EmptyState
+        title="Задача недоступна"
+        description="Откройте актуальную подборку задач по паттернам."
+        action={
+          <Link className="dp-practice-back" to="/studio/algorithms">
+            К задачам AlgoPath →
+          </Link>
+        }
+      />
+    )
+  }
 
   const progressRows = getProjectProgress('algorithms')
   const solved = catalog.problems.filter(
@@ -128,6 +144,7 @@ export function AlgorithmPracticeView() {
   ).length
   const percent = Math.round((solved / catalog.problems.length) * 100)
   const next = catalog.problems[problemIndex + 1]
+  const groups = groupProblems(catalog)
 
   const selectProblem = (slug: string) => {
     setCatalogOpen(false)
@@ -151,7 +168,7 @@ export function AlgorithmPracticeView() {
             ← Практика
           </Link>
           <h1>AlgoPath</h1>
-          <p>Python-алгоритмы для DS/ML интервью · локальный Python/WASM runner</p>
+          <p>Python для DS/ML интервью · задачи по паттернам</p>
         </div>
         <div className="dp-practice-total-progress">
           <span>
@@ -180,10 +197,14 @@ export function AlgorithmPracticeView() {
           value={problem.slug}
           onChange={(event) => selectProblem(event.target.value)}
         >
-          {catalog.problems.map((item, index) => (
-            <option key={item.slug} value={item.slug}>
-              {index + 1}. {item.title}
-            </option>
+          {groups.map((group) => (
+            <optgroup key={group.title} label={group.title}>
+              {group.problems.map((item) => (
+                <option key={item.slug} value={item.slug}>
+                  {item.title}
+                </option>
+              ))}
+            </optgroup>
           ))}
         </select>
         {!editorExpanded && (
@@ -201,7 +222,7 @@ export function AlgorithmPracticeView() {
       </div>
 
       <AlgorithmNavigator
-        catalog={catalog}
+        groups={groups}
         currentSlug={problem.slug}
         open={catalogOpen}
         onSelect={selectProblem}
@@ -228,7 +249,14 @@ export function AlgorithmPracticeView() {
               <h2 id="algopath-editor-title" ref={editorHeading} tabIndex={-1}>
                 Решение
               </h2>
-              <small>{progressRows[problem.slug]?.attempts ?? 0} запусков</small>
+              <small>
+                {formatCount(
+                  progressRows[problem.slug]?.attempts ?? 0,
+                  'запуск',
+                  'запуска',
+                  'запусков',
+                )}
+              </small>
             </div>
             <div className="dp-algo-code-controls">
               <button
@@ -283,6 +311,18 @@ export function AlgorithmPracticeView() {
                 <p>
                   <InlineCodeText>{problem.explanation_ru}</InlineCodeText>
                 </p>
+                {problem.reference && (
+                  <p>
+                    <a
+                      href={problem.reference.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="dp-practice-back"
+                    >
+                      {problem.reference.label} ↗
+                    </a>
+                  </p>
+                )}
                 <pre>
                   <code>{problem.canonical_solution}</code>
                 </pre>
@@ -310,28 +350,53 @@ export function AlgorithmPracticeView() {
   )
 }
 
+function groupProblems(catalog: AlgorithmCatalog) {
+  const byTopic = new Map<string, AlgorithmProblem[]>()
+  for (const problem of catalog.problems) {
+    const problems = byTopic.get(problem.topic)
+    if (problems) problems.push(problem)
+    else byTopic.set(problem.topic, [problem])
+  }
+  return [...byTopic].map(([title, problems]) => ({
+    title,
+    problems,
+    guide: catalog.groups?.find((group) => group.title === title),
+  }))
+}
+
 function AlgorithmNavigator({
-  catalog,
+  groups,
   currentSlug,
   open,
   onSelect,
 }: {
-  catalog: AlgorithmCatalog
+  groups: ReturnType<typeof groupProblems>
   currentSlug: string
   open: boolean
   onSelect: (slug: string) => void
 }) {
   const [query, setQuery] = useState('')
-  const [topic, setTopic] = useState('all')
+  const [topic, setTopic] = useState('')
   const progress = getProjectProgress('algorithms')
-  const topics = [...new Set(catalog.problems.map((problem) => problem.topic))]
-  const filtered = catalog.problems.filter(
-    (problem) =>
-      (topic === 'all' || problem.topic === topic) &&
-      `${problem.title} ${problem.pattern}`
-        .toLocaleLowerCase('ru')
-        .includes(query.toLocaleLowerCase('ru')),
-  )
+  const search = query.trim().toLocaleLowerCase('ru')
+  const visibleGroups = groups
+    .filter((group) => !topic || group.title === topic)
+    .map((group) => ({
+      ...group,
+      matches: group.problems.filter((problem) =>
+        [
+          problem.title,
+          problem.pattern,
+          group.title,
+          group.guide?.id.replaceAll('-', ' '),
+          problem.slug.replaceAll('-', ' '),
+        ]
+          .join(' ')
+          .toLocaleLowerCase('ru')
+          .includes(search),
+      ),
+    }))
+    .filter((group) => group.matches.length > 0)
   return (
     <aside
       id="algopath-catalog"
@@ -343,45 +408,60 @@ function AlgorithmNavigator({
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Найти задачу…"
+          placeholder="Найти задачу или паттерн…"
           aria-label="Поиск задач AlgoPath"
         />
         <select
           value={topic}
           onChange={(event) => setTopic(event.target.value)}
-          aria-label="Тема AlgoPath"
+          aria-label="Паттерн AlgoPath"
         >
-          <option value="all">Все темы</option>
-          {topics.map((item) => (
-            <option key={item}>{item}</option>
+          <option value="">Все паттерны</option>
+          {groups.map((group) => (
+            <option key={group.title}>{group.title}</option>
           ))}
         </select>
       </div>
       <div className="dp-algo-task-list">
-        {filtered.map((problem) => (
-          <button
-            key={problem.slug}
-            onClick={() => onSelect(problem.slug)}
-            className={problem.slug === currentSlug ? 'is-active' : ''}
-            aria-current={problem.slug === currentSlug ? 'true' : undefined}
-          >
-            <i
-              className={
-                progress[problem.slug]?.status === 'solved'
-                  ? 'is-solved'
-                  : progress[problem.slug]
-                    ? 'is-started'
-                    : ''
-              }
-            />
-            <span>
-              <strong>{problem.title}</strong>
-              <small>
-                {problem.topic} · {problem.pattern}
-              </small>
-            </span>
-          </button>
-        ))}
+        {visibleGroups.length === 0 && <p className="dp-algo-empty">Задачи не найдены.</p>}
+        {visibleGroups.map((group) => {
+          const solved = group.problems.filter(
+            (problem) => progress[problem.slug]?.status === 'solved',
+          ).length
+          return (
+            <section className="dp-algo-pattern" key={group.title} aria-label={group.title}>
+              <div className="dp-algo-pattern-heading">
+                <h2>{group.title}</h2>
+                <span>
+                  {solved} из {group.problems.length} решено
+                </span>
+              </div>
+              {group.guide && <p>{group.guide.description}</p>}
+              {group.matches.map((problem) => (
+                <button
+                  key={problem.slug}
+                  onClick={() => onSelect(problem.slug)}
+                  className={problem.slug === currentSlug ? 'is-active' : ''}
+                  aria-current={problem.slug === currentSlug ? 'true' : undefined}
+                >
+                  <i
+                    className={
+                      progress[problem.slug]?.status === 'solved'
+                        ? 'is-solved'
+                        : progress[problem.slug]
+                          ? 'is-started'
+                          : ''
+                    }
+                  />
+                  <span>
+                    <strong>{problem.title}</strong>
+                    <small>{problem.pattern}</small>
+                  </span>
+                </button>
+              ))}
+            </section>
+          )
+        })}
       </div>
     </aside>
   )
@@ -398,7 +478,9 @@ function ProblemStatement({
 }) {
   return (
     <article>
-      <div className="dp-task-kicker">Задача {index + 1}</div>
+      <div className="dp-task-kicker">
+        {problem.topic} · Задача {index + 1}
+      </div>
       <h2 id="algopath-problem-title">{problem.title}</h2>
       <div className="dp-task-badges">
         <PracticeBadge tone={problem.difficulty}>{DIFFICULTY[problem.difficulty]}</PracticeBadge>
