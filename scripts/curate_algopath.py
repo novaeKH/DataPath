@@ -21,6 +21,7 @@ def read_json(path: Path) -> Any:
 def curate_algopath(upstream: list[dict[str, Any]]) -> dict[str, Any]:
     groups = read_json(EDITORIAL / "algopath-patterns.json")
     authored = read_json(EDITORIAL / "algopath-ds-tasks.json")
+    solutions = read_json(EDITORIAL / "algopath-solutions.json")
     # The input snapshot can already contain DataPath tasks. Prefer their current editorial versions.
     by_slug = {problem["slug"]: problem for problem in [*upstream, *authored]}
     problems = []
@@ -29,15 +30,22 @@ def curate_algopath(upstream: list[dict[str, Any]]) -> dict[str, Any]:
             slug = selection["slug"]
             if slug not in by_slug:
                 raise ValueError(f"Unknown AlgoPath slug in {group['id']}: {slug}")
+            problem = by_slug[slug].copy()
+            # Remove exported fields before applying the current solution source.
+            problem.pop("solution_title", None)
+            problem.pop("alternative_solutions", None)
             problems.append(
                 {
-                    **by_slug[slug],
+                    **problem,
                     **selection,
+                    **solutions.get(slug, {}),
                     "topic": group["title"],
                     "pattern_guide_slug": group["id"],
                 }
             )
     published = {problem["slug"] for problem in problems}
+    if unpublished := solutions.keys() - published:
+        raise ValueError(f"Solution variants for unpublished tasks: {sorted(unpublished)}")
     if len(published) != len(problems):
         raise ValueError("Each AlgoPath problem must appear in exactly one pattern")
     for problem in problems:

@@ -14,7 +14,40 @@
         "reference": {
           "label": "Яндекс · опубликованный пример про анаграммы",
           "url": "https://yandex.ru/jobs/interview/algorithms/"
-        }
+        },
+        "canonical_solution": "from collections import Counter\n\ndef valid_anagram(s: str, t: str) -> bool:\n    return Counter(s) == Counter(t)\n",
+        "input_description_ru": "`s` и `t` — строки. Считайте все символы: регистр, цифры, пробелы и знаки имеют значение.",
+        "explanation_ru": "`Counter` из стандартной библиотеки строит частотный словарь. Перестановка меняет порядок, а число вхождений каждого символа сохраняется. Поэтому достаточно сравнить два словаря.",
+        "hidden_tests": [
+          {
+            "input_json": "{\"s\":\"\",\"t\":\"\"}",
+            "output_json": "true"
+          },
+          {
+            "input_json": "{\"s\":\"aacc\",\"t\":\"ccac\"}",
+            "output_json": "false"
+          },
+          {
+            "input_json": "{\"s\":\"åß\",\"t\":\"ßå\"}",
+            "output_json": "true"
+          },
+          {
+            "input_json": "{\"s\": \"a!\", \"t\": \"a\"}",
+            "output_json": "false"
+          },
+          {
+            "input_json": "{\"s\": \"A?\", \"t\": \"a?\"}",
+            "output_json": "false"
+          },
+          {
+            "input_json": "{\"s\": \"!а2\", \"t\": \"2!а\"}",
+            "output_json": "true"
+          },
+          {
+            "input_json": "{\"s\":\"a!\",\"t\":\"a?\"}",
+            "output_json": "false"
+          }
+        ]
       },
       {
         "slug": "lc-1-two-sum",
@@ -22,6 +55,9 @@
         "pattern": "Поиск дополнения в словаре",
         "statement_ru": "Найдите два разных индекса i и j, для которых `nums[i] + nums[j] == target`. Верните `[i, j]`, где `i < j`. Подходящая пара гарантированно одна.",
         "why_relevant_ru": "Задача тренирует поиск дополнения по ключу за один проход."
+      },
+      {
+        "slug": "ds-sparse-dot-product"
       }
     ]
   },
@@ -30,6 +66,9 @@
     "title": "Два указателя",
     "description": "Продвигайте границы или позиции в отсортированных данных без повторного перебора.",
     "tasks": [
+      {
+        "slug": "ds-valid-palindrome"
+      },
       {
         "slug": "ds-merge-sorted-logs"
       },
@@ -71,6 +110,19 @@
       {
         "slug": "ds-window-maximum-latency",
         "interview_priority": "stretch"
+      }
+    ]
+  },
+  {
+    "id": "stacks",
+    "title": "Стек",
+    "description": "Различайте вложенность и поиск ближайшего элемента. В обоих случаях важен последний незакрытый кандидат.",
+    "tasks": [
+      {
+        "slug": "ds-balanced-brackets"
+      },
+      {
+        "slug": "ds-next-higher-reading"
       }
     ]
   },
@@ -156,15 +208,19 @@
   },
   {
     "id": "graphs",
-    "title": "Графы и зависимости",
-    "description": "Освойте обход в ширину, выделение компонент и проверку циклов зависимостей.",
+    "title": "Графы, деревья и зависимости",
+    "description": "Обходите граф и дерево, выделяйте компоненты и проверяйте порядок зависимостей.",
     "tasks": [
       {
         "slug": "shortest-unweighted-path",
         "title": "Кратчайший путь в невзвешенном графе",
         "pattern": "Обход в ширину (BFS)",
         "why_relevant_ru": "Ищет минимальное число связей до цели, например между пользователями или объектами в графе.",
-        "statement_ru": "В невзвешенном графе найдите минимальное число рёбер от `start` до `target`. Если пути нет, верните `-1`."
+        "statement_ru": "В невзвешенном графе найдите минимальное число рёбер от `start` до `target`. Если пути нет, верните `-1`.",
+        "canonical_solution": "from collections import deque\n\ndef shortest_unweighted_path(graph, start, target) -> int:\n    queue = deque([(start,0)]); seen = {start}\n    while queue:\n        node,distance = queue.popleft()\n        if node == target: return distance\n        for nxt in graph.get(node, []):\n            if nxt not in seen: seen.add(nxt); queue.append((nxt,distance+1))\n    return -1\n"
+      },
+      {
+        "slug": "ds-tree-levels"
       },
       {
         "slug": "lc-200-number-of-islands",
@@ -187,7 +243,21 @@
         "interview_priority": "important",
         "why_relevant_ru": "Так находят циклы между зависимыми вычислениями и этапами подготовки данных.",
         "statement_ru": "Есть `num_courses` этапов вычисления и пары зависимостей `[stage, prerequisite]`. Можно ли запустить каждый этап после всех его зависимостей? Верните `True`, если порядок существует.",
-        "input_description_ru": "`num_courses` — число этапов, пронумерованных с 0. `prerequisites` — пары `[этап, его обязательный предшественник]`."
+        "input_description_ru": "`num_courses` — число этапов, пронумерованных с 0. `prerequisites` — пары `[этап, его обязательный предшественник]`.",
+        "canonical_solution": "from collections import deque\n\ndef can_finish_courses(num_courses, prerequisites) -> bool:\n    graph = [[] for _ in range(num_courses)]; indegree = [0]*num_courses\n    for course, before in prerequisites: graph[before].append(course); indegree[course] += 1\n    queue = deque(i for i,d in enumerate(indegree) if d == 0); done = 0\n    while queue:\n        node = queue.popleft(); done += 1\n        for nxt in graph[node]:\n            indegree[nxt] -= 1\n            if indegree[nxt] == 0: queue.append(nxt)\n    return done == num_courses\n"
+      }
+    ]
+  },
+  {
+    "id": "dynamic-programming",
+    "title": "Динамика по последовательности",
+    "description": "Сформулируйте, что хранит состояние, и выведите переход из предыдущих позиций.",
+    "tasks": [
+      {
+        "slug": "ds-max-net-gain-segment"
+      },
+      {
+        "slug": "ds-nonadjacent-batches"
       }
     ]
   },

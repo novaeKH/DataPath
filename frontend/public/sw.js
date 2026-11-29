@@ -1,4 +1,4 @@
-const VERSION = 'datapath-v24-algopath-ds'
+const VERSION = 'datapath-v25-algopath-solutions'
 const SHELL_CACHE = `${VERSION}-shell`
 const STATIC_CACHE = `${VERSION}-static`
 const DATA_CACHE = `${VERSION}-data`

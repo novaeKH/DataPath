@@ -13,7 +13,7 @@ DataPath — локальная учебная платформа по Data Scie
 - 57 зарегистрированных интерактивных visual demos — от broadcasting, regression и boosting до
   backpropagation, attention, RAG retrieval и model monitoring — плюс три ML-лаборатории.
 - Практика состоит из двух полноценных тренажёров: SQL Praktikum (76 задач на Olist в SQLite
-  WASM) и AlgoPath (29 Python-задач в девяти группах паттернов для DS/ML, с проверкой в локальном Pyodide worker).
+  WASM) и AlgoPath (36 Python-задач в одиннадцати группах паттернов для DS/ML, с проверкой в локальном Pyodide worker).
 - Today формирует короткую ежедневную сессию из урока, практики и Review.
 - Focus сохраняет раздел, заметки, проверки понимания и прогресс.
 - Review использует интервалы повторения и factual, conceptual, code/error и case форматы.

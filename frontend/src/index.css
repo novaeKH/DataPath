@@ -1288,7 +1288,8 @@
   padding-top: 1rem;
   border-top: 1px solid var(--dp-border-subtle);
 }
-.dp-algo-solution > p {
+.dp-algo-solution > p,
+.dp-algo-alternative > p {
   margin-top: 0.55rem;
   color: var(--dp-text-secondary);
   font-size: 0.73rem;
@@ -1298,12 +1299,26 @@
   margin-top: 0.7rem;
   max-height: 360px;
 }
-.dp-algo-solution > div {
+.dp-algo-solution > div,
+.dp-algo-alternative > div {
   display: flex;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
   margin-top: 0.7rem;
   color: var(--dp-text-muted);
   font-size: 0.64rem;
+}
+
+.dp-algo-alternative {
+  margin-top: 0.8rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--dp-border-subtle);
+}
+.dp-algo-alternative > summary {
+  cursor: pointer;
+  color: var(--dp-text-primary);
+  font-size: 0.75rem;
+  font-weight: 650;
 }
 
 @media (max-width: 900px) {

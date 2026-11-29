@@ -64,6 +64,14 @@ export interface AlgorithmTest {
   output_json: string
 }
 
+export interface AlgorithmSolutionVariant {
+  title: string
+  code: string
+  explanation: string
+  time_complexity: string
+  space_complexity: string
+}
+
 export interface AlgorithmProblem {
   id: string
   slug: string
@@ -87,6 +95,8 @@ export interface AlgorithmProblem {
   public_tests: AlgorithmTest[]
   hidden_tests: AlgorithmTest[]
   canonical_solution: string
+  solution_title?: string
+  alternative_solutions?: AlgorithmSolutionVariant[]
   explanation_ru: string
   time_complexity: string
   space_complexity: string

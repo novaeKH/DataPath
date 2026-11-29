@@ -22,7 +22,7 @@ import type {
   AlgorithmRunResult,
 } from '../features/practice/types'
 
-const DIFFICULTY = { easy: 'Легко', medium: 'Средне', hard: 'Сложно' } as const
+const DIFFICULTY = { easy: 'Easy', medium: 'Medium', hard: 'Hard' } as const
 const PRIORITY = { core: 'Core для DS', important: 'Важно', stretch: 'Дополнительно' } as const
 
 export function AlgorithmPracticeView() {
@@ -31,7 +31,9 @@ export function AlgorithmPracticeView() {
   const [catalog, setCatalog] = useState<AlgorithmCatalog | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [code, setCode] = useState('')
-  const [result, setResult] = useState<AlgorithmRunResult | null>(null)
+  const [result, setResult] = useState<{ data: AlgorithmRunResult; submitted: boolean } | null>(
+    null,
+  )
   const [runtimeError, setRuntimeError] = useState<string | null>(null)
   const [running, setRunning] = useState<'run' | 'submit' | null>(null)
   const [solutionOpen, setSolutionOpen] = useState(false)
@@ -92,7 +94,7 @@ export function AlgorithmPracticeView() {
     setResult(null)
     try {
       const next = await runAlgorithm(problem, code, submit)
-      setResult(next)
+      setResult({ data: next, submitted: submit })
       const accepted = submit && next.verdict === 'Accepted'
       const current = getPracticeProgress('algorithms', problem.slug)
       updatePracticeProgress('algorithms', problem.slug, {
@@ -300,14 +302,20 @@ export function AlgorithmPracticeView() {
             </div>
           )}
           {runtimeError && <div className="dp-practice-alert is-error">{runtimeError}</div>}
-          {result && <AlgorithmResult result={result} publicCount={problem.public_tests.length} />}
+          {result && (
+            <AlgorithmResult
+              result={result.data}
+              submitted={result.submitted}
+              publicCount={problem.public_tests.length}
+            />
+          )}
 
           <div className="dp-solution-actions">
             {!solutionOpen ? (
               <button onClick={revealSolution}>Показать разбор и эталон</button>
             ) : (
               <section className="dp-algo-solution">
-                <span>Разбор</span>
+                <span>{problem.solution_title ?? 'Разбор'}</span>
                 <p>
                   <InlineCodeText>{problem.explanation_ru}</InlineCodeText>
                 </p>
@@ -327,9 +335,24 @@ export function AlgorithmPracticeView() {
                   <code>{problem.canonical_solution}</code>
                 </pre>
                 <div>
-                  <strong>Time: {problem.time_complexity}</strong>
-                  <strong>Space: {problem.space_complexity}</strong>
+                  <strong>Время: {problem.time_complexity}</strong>
+                  <strong>Память: {problem.space_complexity}</strong>
                 </div>
+                {problem.alternative_solutions?.map((variant) => (
+                  <details className="dp-algo-alternative" key={variant.title}>
+                    <summary>{variant.title}</summary>
+                    <p>
+                      <InlineCodeText>{variant.explanation}</InlineCodeText>
+                    </p>
+                    <pre>
+                      <code>{variant.code}</code>
+                    </pre>
+                    <div>
+                      <strong>Время: {variant.time_complexity}</strong>
+                      <strong>Память: {variant.space_complexity}</strong>
+                    </div>
+                  </details>
+                ))}
               </section>
             )}
           </div>
@@ -377,24 +400,33 @@ function AlgorithmNavigator({
 }) {
   const [query, setQuery] = useState('')
   const [topic, setTopic] = useState('')
+  const [difficulty, setDifficulty] = useState('')
   const progress = getProjectProgress('algorithms')
   const search = query.trim().toLocaleLowerCase('ru')
   const visibleGroups = groups
     .filter((group) => !topic || group.title === topic)
     .map((group) => ({
       ...group,
-      matches: group.problems.filter((problem) =>
-        [
-          problem.title,
-          problem.pattern,
-          group.title,
-          group.guide?.id.replaceAll('-', ' '),
-          problem.slug.replaceAll('-', ' '),
-        ]
-          .join(' ')
-          .toLocaleLowerCase('ru')
-          .includes(search),
-      ),
+      matches: group.problems.filter((problem) => {
+        const matchesDifficulty =
+          !difficulty ||
+          (difficulty === 'easy-medium'
+            ? problem.difficulty !== 'hard'
+            : problem.difficulty === difficulty)
+        return (
+          matchesDifficulty &&
+          [
+            problem.title,
+            problem.pattern,
+            group.title,
+            group.guide?.id.replaceAll('-', ' '),
+            problem.slug.replaceAll('-', ' '),
+          ]
+            .join(' ')
+            .toLocaleLowerCase('ru')
+            .includes(search)
+        )
+      }),
     }))
     .filter((group) => group.matches.length > 0)
   return (
@@ -419,6 +451,19 @@ function AlgorithmNavigator({
           <option value="">Все паттерны</option>
           {groups.map((group) => (
             <option key={group.title}>{group.title}</option>
+          ))}
+        </select>
+        <select
+          value={difficulty}
+          onChange={(event) => setDifficulty(event.target.value)}
+          aria-label="Сложность AlgoPath"
+        >
+          <option value="">Любая сложность</option>
+          <option value="easy-medium">Easy и Medium</option>
+          {Object.entries(DIFFICULTY).map(([key, label]) => (
+            <option value={key} key={key}>
+              {label}
+            </option>
           ))}
         </select>
       </div>
@@ -455,7 +500,9 @@ function AlgorithmNavigator({
                   />
                   <span>
                     <strong>{problem.title}</strong>
-                    <small>{problem.pattern}</small>
+                    <small>
+                      {DIFFICULTY[problem.difficulty]} · {problem.pattern}
+                    </small>
                   </span>
                 </button>
               ))}
@@ -565,15 +612,17 @@ function ProblemStatement({
 function AlgorithmResult({
   result,
   publicCount,
+  submitted,
 }: {
   result: AlgorithmRunResult
   publicCount: number
+  submitted: boolean
 }) {
   const success = result.verdict === 'Accepted' || result.verdict === 'Completed'
   return (
     <section className={`dp-practice-result ${success ? 'is-success' : 'is-wrong'}`}>
       <div className="dp-result-heading">
-        <strong>{verdictLabel(result.verdict)}</strong>
+        <strong>{success && !submitted ? 'Примеры пройдены' : verdictLabel(result.verdict)}</strong>
         <span>
           {result.passed}/{result.total} тестов · {Math.round(result.total_time_ms)} мс
         </span>

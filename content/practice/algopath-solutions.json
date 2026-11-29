@@ -1,0 +1,177 @@
+{
+  "lc-242-valid-anagram": {
+    "solution_title": "Со стандартной библиотекой: Counter",
+    "alternative_solutions": [
+      {
+        "title": "Обычный словарь · без импортов",
+        "code": "def valid_anagram(s, t):\n    if len(s) != len(t):\n        return False\n    counts = {}\n    for char in s:\n        counts[char] = counts.get(char, 0) + 1\n    for char in t:\n        remaining = counts.get(char, 0)\n        if remaining == 0:\n            return False\n        counts[char] = remaining - 1\n    return True\n",
+        "explanation": "Сначала считаем символы первой строки, затем списываем их по одному. Если символа нет или его запас исчерпан, анаграммы не получится. При равной длине успешное списание гарантирует совпадение частот. `isalnum()` здесь отбрасывал бы значимые символы: «a!» и «a» в этой задаче разные.",
+        "time_complexity": "O(n + m) в среднем",
+        "space_complexity": "O(u), u — число разных символов"
+      },
+      {
+        "title": "Сортировка символов · без импортов",
+        "code": "def valid_anagram(s, t):\n    return len(s) == len(t) and sorted(s) == sorted(t)\n",
+        "explanation": "Сортировка приводит перестановки одной строки к одинаковому порядку, сохраняя повторы. Это удобный короткий вариант для объяснения. На длинных входах словарь даёт лучшую асимптотику.",
+        "time_complexity": "O(n log(n + 1) + m log(m + 1))",
+        "space_complexity": "O(n + m)"
+      }
+    ]
+  },
+  "ds-valid-palindrome": {
+    "solution_title": "Два указателя: O(1) памяти",
+    "alternative_solutions": [
+      {
+        "title": "Фильтрация и разворот · без импортов",
+        "code": "def is_palindrome(text):\n    cleaned = [char.lower() for char in text if char.isalnum()]\n    return cleaned == cleaned[::-1]\n",
+        "explanation": "Сначала отделяем нормализацию от проверки. Здесь `isalnum()` оставляет буквы и цифры. Этот вариант короче и удобен для быстрой проверки идеи; два указателя позволяют не хранить копии строки.",
+        "time_complexity": "O(n)",
+        "space_complexity": "O(n)"
+      }
+    ]
+  },
+  "ds-count-scores-in-range": {
+    "solution_title": "Со стандартной библиотекой: bisect",
+    "alternative_solutions": [
+      {
+        "title": "Реализация обеих границ · без импортов",
+        "code": "def count_scores(scores, queries):\n    def boundary(target, after_equal):\n        left, right = 0, len(scores)\n        while left < right:\n            middle = (left + right) // 2\n            value = scores[middle]\n            if value < target or (after_equal and value == target):\n                left = middle + 1\n            else:\n                right = middle\n        return left\n\n    return [boundary(high, True) - boundary(low, False) for low, high in queries]\n",
+        "explanation": "Ищем первую позицию со значением ≥ low и первую со значением > high. Для второй границы совпадения тоже остаются слева от искомого индекса. В обеих версиях правая граница поиска изначально равна длине массива.",
+        "time_complexity": "O(q · (1 + log(n + 1)))",
+        "space_complexity": "O(1) без результата"
+      }
+    ]
+  },
+  "ds-window-maximum-latency": {
+    "solution_title": "Со стандартной библиотекой: deque",
+    "alternative_solutions": [
+      {
+        "title": "Кольцевой буфер индексов · без импортов",
+        "code": "def rolling_peak(latencies, k):\n    buffer = [0] * k\n    head = size = 0\n    result = []\n    for i, latency in enumerate(latencies):\n        if size and buffer[head] <= i - k:\n            head = (head + 1) % k\n            size -= 1\n        while size:\n            tail = (head + size - 1) % k\n            if latencies[buffer[tail]] > latency:\n                break\n            size -= 1\n        buffer[(head + size) % k] = i\n        size += 1\n        if i >= k - 1:\n            result.append(latencies[buffer[head]])\n    return result\n",
+        "explanation": "Кольцо поддерживает удаление с головы и хвоста без сдвига списка. После удаления просроченного индекса в буфере есть место для нового. Это сохраняет O(k) памяти; `deque` уменьшает число ошибок с индексами.",
+        "time_complexity": "O(n)",
+        "space_complexity": "O(k) без результата"
+      }
+    ]
+  },
+  "ds-top-scored-items": {
+    "solution_title": "Со стандартной библиотекой: heapq",
+    "alternative_solutions": [
+      {
+        "title": "Минимальная куча на списке · без импортов",
+        "code": "def top_scored_items(items, k):\n    if k == 0:\n        return []\n    heap = []\n    for item_id, score in items:\n        candidate = (score, -item_id)\n        if len(heap) < k:\n            heap.append(candidate)\n            child = len(heap) - 1\n            while child:\n                parent = (child - 1) // 2\n                if heap[parent] <= heap[child]:\n                    break\n                heap[parent], heap[child] = heap[child], heap[parent]\n                child = parent\n        elif candidate > heap[0]:\n            heap[0] = candidate\n            parent = 0\n            while 2 * parent + 1 < len(heap):\n                child = 2 * parent + 1\n                if child + 1 < len(heap) and heap[child + 1] < heap[child]:\n                    child += 1\n                if heap[parent] <= heap[child]:\n                    break\n                heap[parent], heap[child] = heap[child], heap[parent]\n                parent = child\n    return [-neg_id for _, neg_id in sorted(heap, reverse=True)]\n",
+        "explanation": "При добавлении новый элемент поднимается до восстановления порядка. При замене корня лучший кандидат опускается к меньшему ребёнку. Ключ `(score, -id)` держит худшего из отобранных в корне, включая правило для равных оценок.",
+        "time_complexity": "O(n log(min(n, k) + 1)) при k > 0",
+        "space_complexity": "O(min(n, k))"
+      }
+    ]
+  },
+  "ds-merge-k-streams": {
+    "solution_title": "Со стандартной библиотекой: heapq",
+    "alternative_solutions": [
+      {
+        "title": "Куча голов с просеиванием · без импортов",
+        "code": "def merge_sorted_streams(streams):\n    heap = [(stream[0], i, 0) for i, stream in enumerate(streams) if stream]\n\n    def sift_down(parent):\n        while 2 * parent + 1 < len(heap):\n            child = 2 * parent + 1\n            if child + 1 < len(heap) and heap[child + 1] < heap[child]:\n                child += 1\n            if heap[parent] <= heap[child]:\n                break\n            heap[parent], heap[child] = heap[child], heap[parent]\n            parent = child\n\n    for parent in range(len(heap) // 2 - 1, -1, -1):\n        sift_down(parent)\n\n    merged = []\n    while heap:\n        value, i, j = heap[0]\n        merged.append(value)\n        next_index = j + 1\n        if next_index < len(streams[i]):\n            heap[0] = (streams[i][next_index], i, next_index)\n        else:\n            last = heap.pop()\n            if not heap:\n                break\n            heap[0] = last\n        sift_down(0)\n    return merged\n",
+        "explanation": "Минимум всей кучи лежит в корне. Его заменяет следующая голова того же потока или последний элемент кучи, если поток закончился. Просеивания вниз достаточно: все поддеревья уже упорядочены.",
+        "time_complexity": "O(k + N log(k + 1))",
+        "space_complexity": "O(k) без результата"
+      }
+    ]
+  },
+  "shortest-unweighted-path": {
+    "solution_title": "Со стандартной библиотекой: deque",
+    "alternative_solutions": [
+      {
+        "title": "Обход по слоям списками · без импортов",
+        "code": "def shortest_unweighted_path(graph, start, target):\n    frontier = [start]\n    seen = {start}\n    distance = 0\n    while frontier:\n        following = []\n        for node in frontier:\n            if node == target:\n                return distance\n            for neighbor in graph.get(node, []):\n                if neighbor not in seen:\n                    seen.add(neighbor)\n                    following.append(neighbor)\n        frontier = following\n        distance += 1\n    return -1\n",
+        "explanation": "Текущий слой содержит вершины на одном расстоянии. Следующий слой строим отдельным списком. Это сохраняет порядок BFS и избегает `pop(0)`, который сдвигает весь список.",
+        "time_complexity": "O(V + E)",
+        "space_complexity": "O(V)"
+      }
+    ]
+  },
+  "lc-207-course-schedule": {
+    "solution_title": "Алгоритм Кана с очередью deque",
+    "alternative_solutions": [
+      {
+        "title": "Готовые этапы в стеке · без импортов",
+        "code": "def can_finish_courses(num_courses, prerequisites):\n    outgoing = [[] for _ in range(num_courses)]\n    incoming = [0] * num_courses\n    for stage, before in prerequisites:\n        outgoing[before].append(stage)\n        incoming[stage] += 1\n    ready = [i for i, count in enumerate(incoming) if count == 0]\n    done = 0\n    while ready:\n        stage = ready.pop()\n        done += 1\n        for dependent in outgoing[stage]:\n            incoming[dependent] -= 1\n            if incoming[dependent] == 0:\n                ready.append(dependent)\n    return done == num_courses\n",
+        "explanation": "Порядок между готовыми этапами не важен: у каждого из них выполнены все зависимости. Поэтому подходит обычный список со снятием с конца. Если после остановки остались этапы, между ними есть цикл.",
+        "time_complexity": "O(V + E)",
+        "space_complexity": "O(V + E)"
+      }
+    ]
+  },
+  "ds-roc-auc-with-ties": {
+    "solution_title": "Со стандартной библиотекой: groupby",
+    "alternative_solutions": [
+      {
+        "title": "Ручной проход по группам · без импортов",
+        "code": "def pairwise_auc(labels, scores):\n    positive = sum(labels)\n    negative = len(labels) - positive\n    if not positive or not negative:\n        return None\n    pairs = sorted(zip(scores, labels))\n    below = doubled = i = 0\n    while i < len(pairs):\n        score = pairs[i][0]\n        j = i\n        group_positive = 0\n        while j < len(pairs) and pairs[j][0] == score:\n            group_positive += pairs[j][1]\n            j += 1\n        group_negative = j - i - group_positive\n        doubled += group_positive * (2 * below + group_negative)\n        below += group_negative\n        i = j\n    return doubled / (2 * positive * negative)\n",
+        "explanation": "Два указателя отмечают группу равных оценок. Для положительных внутри неё считаем победы над всеми меньшими отрицательными и половину очков за ничьи. Счётчик меньших отрицательных обновляем после группы.",
+        "time_complexity": "O(n log(n + 1))",
+        "space_complexity": "O(n)"
+      }
+    ]
+  },
+  "lc-1-two-sum": {
+    "solution_title": "Один проход со словарём",
+    "alternative_solutions": [
+      {
+        "title": "Сортировка пар и два указателя · без импортов",
+        "code": "def two_sum(nums, target):\n    ordered = sorted((value, i) for i, value in enumerate(nums))\n    left, right = 0, len(ordered) - 1\n    while left < right:\n        total = ordered[left][0] + ordered[right][0]\n        if total == target:\n            i, j = ordered[left][1], ordered[right][1]\n            return [i, j] if i < j else [j, i]\n        if total < target:\n            left += 1\n        else:\n            right -= 1\n    return []\n",
+        "explanation": "Сортируем пары «значение и исходный индекс». Если сумма мала, даже самый большой оставшийся элемент не поможет левому, поэтому отбрасываем левый. Для большой суммы симметрично двигаем правый. Словарь предпочтительнее, если цель — ожидаемое линейное время.",
+        "time_complexity": "O(n log(n + 1))",
+        "space_complexity": "O(n)"
+      }
+    ]
+  },
+  "lc-3-longest-substring-without-repeating-characters": {
+    "solution_title": "Словарь последних позиций",
+    "alternative_solutions": [
+      {
+        "title": "Сдвиг окна и множество · без импортов",
+        "code": "def longest_unique_substring(text):\n    seen = set()\n    left = best = 0\n    for right, char in enumerate(text):\n        while char in seen:\n            seen.remove(text[left])\n            left += 1\n        seen.add(char)\n        best = max(best, right - left + 1)\n    return best\n",
+        "explanation": "Множество хранит символы текущего окна. Удаляем слева до исчезновения повтора. Вложенный цикл не делает решение квадратичным: каждый символ удаляется максимум один раз. Словарь последних позиций позволяет перепрыгнуть сразу через повтор.",
+        "time_complexity": "O(n) в среднем",
+        "space_complexity": "O(u), u — число разных символов"
+      }
+    ]
+  },
+  "ds-max-net-gain-segment": {
+    "solution_title": "Динамика по правой границе",
+    "alternative_solutions": [
+      {
+        "title": "Минимум предыдущего префикса · без импортов",
+        "code": "def max_net_gain(changes):\n    prefix = smallest = 0\n    best = changes[0]\n    for value in changes:\n        prefix += value\n        best = max(best, prefix - smallest)\n        smallest = min(smallest, prefix)\n    return best\n",
+        "explanation": "Сумма отрезка равна разности префиксов. Для максимума вычитаем минимальный из строго предыдущих. Обновляйте минимум только после вычисления кандидата, чтобы не выбрать пустой отрезок.",
+        "time_complexity": "O(n)",
+        "space_complexity": "O(1)"
+      }
+    ]
+  },
+  "ds-nonadjacent-batches": {
+    "solution_title": "Два состояния в памяти",
+    "alternative_solutions": [
+      {
+        "title": "Таблица ответов по префиксам · без импортов",
+        "code": "def best_spaced_impact(gains):\n    best = [0] * (len(gains) + 1)\n    if gains:\n        best[1] = max(0, gains[0])\n    for length in range(2, len(gains) + 1):\n        best[length] = max(best[length - 1], best[length - 2] + gains[length - 1])\n    return best[-1]\n",
+        "explanation": "Таблица наглядно показывает переход от меньших подзадач к большим. Если понадобятся именно дни, по таблице можно восстановить выбор. Когда нужна лишь максимальная сумма, достаточно двух последних значений.",
+        "time_complexity": "O(n)",
+        "space_complexity": "O(n)"
+      }
+    ]
+  },
+  "ds-tree-levels": {
+    "solution_title": "Обход в ширину списками уровней",
+    "alternative_solutions": [
+      {
+        "title": "Обход в глубину с явным стеком · без импортов",
+        "code": "def tree_levels(values, children):\n    if not values:\n        return []\n    result = []\n    pending = [(0, 0)]\n    while pending:\n        node, depth = pending.pop()\n        if depth == len(result):\n            result.append([])\n        result[depth].append(values[node])\n        left, right = children[node]\n        if right != -1:\n            pending.append((right, depth + 1))\n        if left != -1:\n            pending.append((left, depth + 1))\n    return result\n",
+        "explanation": "Каждый узел добавляем в список по его глубине. Кладём правого ребёнка первым, чтобы левый снялся со стека раньше. На широком неглубоком дереве стек может быть компактнее очереди уровня.",
+        "time_complexity": "O(n)",
+        "space_complexity": "O(h) без результата, h — высота дерева"
+      }
+    ]
+  }
+}
